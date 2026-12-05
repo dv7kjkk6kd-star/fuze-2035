@@ -411,3 +411,8 @@ addEventListener('keydown', e => {
   const a = document.querySelector(e.key === 'ArrowRight' ? '[data-key=next]' : e.key === 'ArrowLeft' ? '[data-key=prev]' : null);
   if (a) location.href = a.href;
 });
+
+/* ---------- přechody mezi stránkami: přerušený přechod (např. stránka na pozadí) není chyba ---------- */
+const quiet = vt => vt && [vt.ready, vt.finished, vt.updateCallbackDone].forEach(p => p && p.catch(() => {}));
+addEventListener('pageswap', e => quiet(e.viewTransition));
+addEventListener('pagereveal', e => quiet(e.viewTransition));
