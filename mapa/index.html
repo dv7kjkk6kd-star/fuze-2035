@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="cs">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kde se staví hvězdy — Hvězda v krabici</title>
+<meta name="description" content="Glóbus fúzních zařízení světa a český tokamak COMPASS-U.">
+<link rel="icon" type="image/png" href="../favicon.png">
+<link rel="icon" type="image/svg+xml" href="../icon.svg">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="preconnect" href="https://api.fontshare.com">
+<link href="https://api.fontshare.com/v2/css?f[]=clash-display@500,600,700&f[]=general-sans@500,600&f[]=satoshi@400,500,700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<div id="progress" aria-hidden="true"></div>
+<div id="glow" aria-hidden="true"></div>
+<canvas id="confetti" aria-hidden="true"></canvas>
+
+<header class="top">
+  <div class="wrap"><div class="bar">
+    <a class="logo" href="../" aria-label="Hvězda v krabici, úvodní stránka">
+      <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><ellipse cx="12" cy="12" rx="10" ry="4.5" stroke="#ffd23f" stroke-width="1.8"/><ellipse cx="12" cy="12" rx="10" ry="4.5" stroke="#ff4fa3" stroke-width="1.8" transform="rotate(60 12 12)"/><ellipse cx="12" cy="12" rx="10" ry="4.5" stroke="#19d3c5" stroke-width="1.8" transform="rotate(120 12 12)"/><circle cx="12" cy="12" r="2.4" fill="#fff"/></svg>
+      <span class="lt">Hvězda v krabici</span>
+    </a>
+    <nav id="nav" aria-label="Stránky"><a href="../proc/">Proč</a><a href="../jak-to-funguje/">Jak to funguje</a><a href="../kalkulacka/">Spočítej si</a><a href="../zavod/">Závod</a><a href="../mapa/" aria-current="page">Mapa</a></nav>
+    <a class="btn primary mag" href="../kalkulacka/">Spočítej si ⚡</a>
+    <button class="menu-btn" type="button" aria-expanded="false" aria-controls="nav" aria-label="Menu">☰</button>
+  </div></div>
+</header>
+
+<main>
+<section id="mapa" class="first s-navy">
+  <div class="wrap geo">
+    <div class="globe reveal"><canvas id="globe" role="img" aria-label="Otáčející se glóbus s vyznačenými fúzními zařízeními. Táhnutím ho otočíš."></canvas></div>
+    <div>
+      <span class="eyebrow"><i></i>Mapa</span>
+      <h1 class="split big-h" style="margin-bottom:14px">Kde se staví hvězdy.</h1>
+      <p class="reveal" style="color:var(--muted);margin-bottom:24px">Klikni na zařízení a glóbus se k němu otočí. Nebo ho roztoč myší.</p>
+      <ul class="sites" id="sites"></ul>
+    </div>
+  </div>
+</section>
+
+<section id="cesko" class="s-white">
+  <div class="wrap">
+    <div class="cz reveal">
+      <div>
+        <span class="eyebrow"><i></i>Česko 🇨🇿</span>
+        <h2 class="split">Tokamak COMPASS-U v&nbsp;Praze.</h2>
+        <p>Ústav fyziky plazmatu AV ČR staví v Praze-Libni nový tokamak s velmi silným magnetickým polem. Bude zkoumat, jak plazma působí na stěny reaktoru, a tím pomáhat evropskému programu kolem ITER.</p>
+      </div>
+      <div>
+        <dl>
+          <div><dt>Magnetické pole</dt><dd class="num" data-shuffle>až 5 T</dd></div>
+          <div><dt>Provozovatel</dt><dd style="font-size:22px">Ústav fyziky plazmatu AV&nbsp;ČR</dd></div>
+          <div><dt>Role</dt><dd style="font-size:22px">interakce plazmatu se stěnou</dd></div>
+        </dl>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="s-next">
+  <div class="wrap">
+    <a class="next" href="../" data-key="next">
+      <small>Konec · prošel jsi všech 5 kapitol 🎉</small>
+      <b>Zpět na úvod</b>
+      <p>Pošli stránku dál, nebo si znovu spočítej svou spotřebu.</p>
+      <span class="arrow" aria-hidden="true">↺</span>
+    </a>
+    <nav class="pager" aria-label="Kapitoly">
+      <a href="../zavod/" data-key="prev" aria-label="Předchozí: Závod">←</a>
+      <span><b>05</b> / 05 · Mapa</span>
+      <a href="../" aria-label="Další: Úvod">→</a>
+      <a class="home" href="../">Úvod</a>
+    </nav>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <b style="color:#fff">Zdroje</b>
+    <ol>
+      <li><a href="https://www.iter.org">ITER Organization</a>: teplota plazmatu, harmonogram 2034/2039</li>
+      <li><a href="https://lasers.llnl.gov">Lawrence Livermore NIF</a>: zapálení 5. 12. 2022</li>
+      <li><a href="https://euro-fusion.org">EUROfusion</a>: JET, rekord 69 MJ (2023)</li>
+      <li><a href="https://www.cea.fr">CEA</a>: tokamak WEST, 1 337 s (2025)</li>
+      <li><a href="https://cfs.energy">Commonwealth Fusion Systems</a>: SPARC</li>
+      <li><a href="https://www.ipp.cas.cz">Ústav fyziky plazmatu AV ČR</a>: COMPASS-U</li>
+    </ol>
+    <p>Vzdělávací stránka, ne oficiální web žádné z uvedených institucí. Údaje z veřejných zdrojů; plány a termíny se mohou měnit. Kalkulačka je orientační výpočet.</p>
+  </div>
+</footer>
+<script src="../app.js"></script>
+</body>
+</html>

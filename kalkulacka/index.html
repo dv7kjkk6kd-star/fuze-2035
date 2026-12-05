@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="cs">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kolik paliva by spálil tvůj domov — Hvězda v krabici</title>
+<meta name="description" content="Kalkulačka: kolik gramů fúzního paliva nahradí tuny uhlí pro tvoji domácnost.">
+<link rel="icon" type="image/png" href="../favicon.png">
+<link rel="icon" type="image/svg+xml" href="../icon.svg">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="preconnect" href="https://api.fontshare.com">
+<link href="https://api.fontshare.com/v2/css?f[]=clash-display@500,600,700&f[]=general-sans@500,600&f[]=satoshi@400,500,700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<div id="progress" aria-hidden="true"></div>
+<div id="glow" aria-hidden="true"></div>
+<canvas id="confetti" aria-hidden="true"></canvas>
+
+<header class="top">
+  <div class="wrap"><div class="bar">
+    <a class="logo" href="../" aria-label="Hvězda v krabici, úvodní stránka">
+      <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><ellipse cx="12" cy="12" rx="10" ry="4.5" stroke="#ffd23f" stroke-width="1.8"/><ellipse cx="12" cy="12" rx="10" ry="4.5" stroke="#ff4fa3" stroke-width="1.8" transform="rotate(60 12 12)"/><ellipse cx="12" cy="12" rx="10" ry="4.5" stroke="#19d3c5" stroke-width="1.8" transform="rotate(120 12 12)"/><circle cx="12" cy="12" r="2.4" fill="#fff"/></svg>
+      <span class="lt">Hvězda v krabici</span>
+    </a>
+    <nav id="nav" aria-label="Stránky"><a href="../proc/">Proč</a><a href="../jak-to-funguje/">Jak to funguje</a><a href="../kalkulacka/" aria-current="page">Spočítej si</a><a href="../zavod/">Závod</a><a href="../mapa/">Mapa</a></nav>
+    <a class="btn primary mag" href="../kalkulacka/">Spočítej si ⚡</a>
+    <button class="menu-btn" type="button" aria-expanded="false" aria-controls="nav" aria-label="Menu">☰</button>
+  </div></div>
+</header>
+
+<main>
+<section id="spocitej" class="first s-sun light">
+  <div class="blob" data-speed=".12" style="width:380px;height:380px;background:var(--coral);left:-140px;top:-60px;opacity:.35"></div>
+  <div class="wrap">
+    <div class="head">
+      <div><span class="eyebrow" style="color:#5a4300"><i></i>Spočítej si</span><h1 class="split">Kolik paliva by spálil tvůj domov?</h1></div>
+      <p class="reveal" style="color:#5a4300">Posuň jezdcem roční spotřebu elektřiny a porovnej fúzi s uhlím.</p>
+    </div>
+    <div class="calc">
+      <div class="panel reveal">
+        <label for="kwhIn" style="font:600 16px var(--head)">Roční spotřeba elektřiny</label>
+        <div class="kwh num"><span id="kwhOut">3 500</span> <small>kWh/rok</small></div>
+        <input id="kwhIn" type="range" min="500" max="20000" step="100" value="3500">
+        <div class="scale"><span>500</span><span>20 000 kWh</span></div>
+        <div class="presets" role="group" aria-label="Orientační předvolby">
+          <button type="button" data-k="2000">🏢 Byt</button>
+          <button type="button" data-k="4500">🏡 Rodinný dům</button>
+          <button type="button" data-k="8000">🚗 Dům + elektroauto</button>
+          <button type="button" data-k="15000">🔥 Dům s tepelným čerpadlem</button>
+        </div>
+        <p class="assume">Předvolby jsou jen orientační. Předpoklad: elektrárna přemění 35 % tepla na elektřinu (fúzní i uhelná), 1 g D-T ≈ 339 GJ, uhlí ≈ 25 GJ/t, mořská voda ≈ 33 g deuteria na m³.</p>
+      </div>
+      <div class="result reveal" aria-live="polite">
+        <span class="label">Fúzní palivo na celý rok</span>
+        <div class="g num" id="gOut">0,11 g</div>
+        <div class="vs">
+          <div><b class="num" id="waterOut">1,3 l</b><span>mořské vody dá potřebné deuterium 🌊</span></div>
+          <div><b class="num" id="coalOut">1,4 t</b><span>uhlí by uhelná elektrárna spálila 🪨</span></div>
+        </div>
+        <span class="label" id="pileLabel">Každý kámen = 100 kg uhlí</span>
+        <div class="pile" id="pile" aria-hidden="true"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="s-next">
+  <div class="wrap">
+    <a class="next" href="../zavod/" data-key="next">
+      <small>Další kapitola · 04 / 05</small>
+      <b>Závod</b>
+      <p>Od rekordů k elektrárnám: co už se povedlo a co se chystá.</p>
+      <span class="arrow" aria-hidden="true">→</span>
+    </a>
+    <nav class="pager" aria-label="Kapitoly">
+      <a href="../jak-to-funguje/" data-key="prev" aria-label="Předchozí: Jak to funguje">←</a>
+      <span><b>03</b> / 05 · Spočítej si</span>
+      <a href="../zavod/" aria-label="Další: Závod">→</a>
+      <a class="home" href="../">Úvod</a>
+    </nav>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <b style="color:#fff">Zdroje</b>
+    <ol>
+      <li><a href="https://www.iter.org">ITER Organization</a>: teplota plazmatu, harmonogram 2034/2039</li>
+      <li><a href="https://lasers.llnl.gov">Lawrence Livermore NIF</a>: zapálení 5. 12. 2022</li>
+      <li><a href="https://euro-fusion.org">EUROfusion</a>: JET, rekord 69 MJ (2023)</li>
+      <li><a href="https://www.cea.fr">CEA</a>: tokamak WEST, 1 337 s (2025)</li>
+      <li><a href="https://cfs.energy">Commonwealth Fusion Systems</a>: SPARC</li>
+      <li><a href="https://www.ipp.cas.cz">Ústav fyziky plazmatu AV ČR</a>: COMPASS-U</li>
+    </ol>
+    <p>Vzdělávací stránka, ne oficiální web žádné z uvedených institucí. Údaje z veřejných zdrojů; plány a termíny se mohou měnit. Kalkulačka je orientační výpočet.</p>
+  </div>
+</footer>
+<script src="../app.js"></script>
+</body>
+</html>

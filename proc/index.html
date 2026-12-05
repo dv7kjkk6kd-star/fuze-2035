@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="cs">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Proč na tom záleží — Hvězda v krabici</title>
+<meta name="description" content="Víc energie, méně CO₂: proč je jaderná fúze energetický závod dekády a kde je háček.">
+<link rel="icon" type="image/png" href="../favicon.png">
+<link rel="icon" type="image/svg+xml" href="../icon.svg">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="preconnect" href="https://api.fontshare.com">
+<link href="https://api.fontshare.com/v2/css?f[]=clash-display@500,600,700&f[]=general-sans@500,600&f[]=satoshi@400,500,700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<div id="progress" aria-hidden="true"></div>
+<div id="glow" aria-hidden="true"></div>
+<canvas id="confetti" aria-hidden="true"></canvas>
+
+<header class="top">
+  <div class="wrap"><div class="bar">
+    <a class="logo" href="../" aria-label="Hvězda v krabici, úvodní stránka">
+      <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><ellipse cx="12" cy="12" rx="10" ry="4.5" stroke="#ffd23f" stroke-width="1.8"/><ellipse cx="12" cy="12" rx="10" ry="4.5" stroke="#ff4fa3" stroke-width="1.8" transform="rotate(60 12 12)"/><ellipse cx="12" cy="12" rx="10" ry="4.5" stroke="#19d3c5" stroke-width="1.8" transform="rotate(120 12 12)"/><circle cx="12" cy="12" r="2.4" fill="#fff"/></svg>
+      <span class="lt">Hvězda v krabici</span>
+    </a>
+    <nav id="nav" aria-label="Stránky"><a href="../proc/" aria-current="page">Proč</a><a href="../jak-to-funguje/">Jak to funguje</a><a href="../kalkulacka/">Spočítej si</a><a href="../zavod/">Závod</a><a href="../mapa/">Mapa</a></nav>
+    <a class="btn primary mag" href="../kalkulacka/">Spočítej si ⚡</a>
+    <button class="menu-btn" type="button" aria-expanded="false" aria-controls="nav" aria-label="Menu">☰</button>
+  </div></div>
+</header>
+
+<main>
+<section id="proc" class="first s-cream light">
+  <div class="blob" data-speed=".15" style="width:420px;height:420px;background:var(--pink);right:-120px;top:40px"></div>
+  <div class="blob" data-speed="-.1" style="width:360px;height:360px;background:var(--teal);left:-120px;bottom:0"></div>
+  <div class="wrap">
+    <div class="head">
+      <div><span class="eyebrow"><i></i>Proč na tom záleží</span><h1 class="split">Svět chce víc energie. Planeta <span class="hl">méně CO₂.</span></h1></div>
+      <p class="reveal">Fúze slibuje obojí: stálý výkon jako jádro, bez řetězové reakce a bez dlouhodobého odpadu. Proto se do ní dnes sypou miliardy.</p>
+    </div>
+    <div class="bento">
+      <article class="card wide c-sun tilt reveal">
+        <div class="emo" aria-hidden="true">🪨</div>
+        <div class="bignum num" id="coal">≈ 0 t</div>
+        <h3 style="margin-top:0">uhlí v jednom gramu paliva</h3>
+        <p>Tolik energie uvolní fúze 1 g směsi deuteria a tritia. Deuterium se získává z vody, tritium se vyrábí z lithia přímo v reaktoru.</p>
+        <small id="coalnote"></small>
+      </article>
+      <article class="card c-violet tilt reveal">
+        <div class="emo" aria-hidden="true">🛡️</div>
+        <h3>Nemůže se vymknout</h3>
+        <p>Žádná řetězová reakce. Když se cokoli pokazí, plazma zchladne a reakce sama ustane.</p>
+      </article>
+      <article class="card half c-teal tilt reveal">
+        <div class="emo" aria-hidden="true">🌱</div>
+        <h3>Nulové emise CO₂</h3>
+        <p>Produktem reakce je helium, inertní plyn. Elektrárna nespaluje žádné fosilní palivo.</p>
+      </article>
+      <article class="card half c-pink tilt reveal">
+        <div class="emo" aria-hidden="true">⏳</div>
+        <h3>Krátce žijící odpad</h3>
+        <p>Radioaktivní je hlavně ozářená konstrukce reaktoru, a to na desítky až stovky let, ne na tisíciletí.</p>
+      </article>
+      <article class="card full c-night tilt reveal">
+        <div class="emo" aria-hidden="true">🧗</div>
+        <h3>Háček: zatím jen na papíře</h3>
+        <p>Žádná fúzní elektrárna ještě nedodala proud do sítě. Experimenty už energii z paliva získaly, celé zařízení ale zatím spotřebuje víc, než vyrobí. Rozhodne inženýrství: materiály, magnety, výroba tritia a cena.</p>
+      </article>
+    </div>
+  </div>
+</section>
+
+<section class="s-next">
+  <div class="wrap">
+    <a class="next" href="../jak-to-funguje/" data-key="next">
+      <small>Další kapitola · 02 / 05</small>
+      <b>Jak to funguje</b>
+      <p>Scrolluj a rozžhav plazma na 150 milionů °C.</p>
+      <span class="arrow" aria-hidden="true">→</span>
+    </a>
+    <nav class="pager" aria-label="Kapitoly">
+      <a href="../" data-key="prev" aria-label="Předchozí: Úvod">←</a>
+      <span><b>01</b> / 05 · Proč</span>
+      <a href="../jak-to-funguje/" aria-label="Další: Jak to funguje">→</a>
+      <a class="home" href="../">Úvod</a>
+    </nav>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <b style="color:#fff">Zdroje</b>
+    <ol>
+      <li><a href="https://www.iter.org">ITER Organization</a>: teplota plazmatu, harmonogram 2034/2039</li>
+      <li><a href="https://lasers.llnl.gov">Lawrence Livermore NIF</a>: zapálení 5. 12. 2022</li>
+      <li><a href="https://euro-fusion.org">EUROfusion</a>: JET, rekord 69 MJ (2023)</li>
+      <li><a href="https://www.cea.fr">CEA</a>: tokamak WEST, 1 337 s (2025)</li>
+      <li><a href="https://cfs.energy">Commonwealth Fusion Systems</a>: SPARC</li>
+      <li><a href="https://www.ipp.cas.cz">Ústav fyziky plazmatu AV ČR</a>: COMPASS-U</li>
+    </ol>
+    <p>Vzdělávací stránka, ne oficiální web žádné z uvedených institucí. Údaje z veřejných zdrojů; plány a termíny se mohou měnit. Kalkulačka je orientační výpočet.</p>
+  </div>
+</footer>
+<script src="../app.js"></script>
+</body>
+</html>
