@@ -4,212 +4,308 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Hvězda v krabici — jaderná fúze</title>
-<meta name="description" content="Jaderná fúze srozumitelně: proč je to energetický závod dekády, kde se staví reaktory a co už se povedlo.">
-<!-- písma: Fontshare (General Sans na nadpisy, Satoshi na text) -->
+<meta name="description" content="Jaderná fúze srozumitelně: elektrárna na mořskou vodu, která nemůže vybuchnout. Spočítej si, kolik paliva by spotřebovala tvoje domácnost.">
+<!-- písma: Fontshare (Clash Display na velké nadpisy, General Sans na menší, Satoshi na text) -->
 <link rel="preconnect" href="https://api.fontshare.com">
-<link href="https://api.fontshare.com/v2/css?f[]=general-sans@500,600,700&f[]=satoshi@400,500,700&display=swap" rel="stylesheet">
+<link href="https://api.fontshare.com/v2/css?f[]=clash-display@500,600,700&f[]=general-sans@500,600&f[]=satoshi@400,500,700&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:dark;
-  --bg:#07070c;--bg2:#0d0d16;--ink:#eeeef4;--muted:#8d8ea0;--line:#22232f;--card:#10101a;
-  --violet:#a66bff;--hot:#ff7a3d;--cyan:#5fe3ff;
-  --head:'General Sans',system-ui,sans-serif;--body:'Satoshi',system-ui,sans-serif}
+:root{
+  --night:#0b0720;--navy:#140c35;--violet:#7b3cff;--sun:#ffd23f;--coral:#ff5a36;--pink:#ff4fa3;--teal:#19d3c5;--cream:#fff6e6;
+  --ink:#f3f0ff;--muted:#a8a2c4;--line:rgba(255,255,255,.12);--card:rgba(255,255,255,.06);
+  --display:'Clash Display','General Sans',system-ui,sans-serif;--head:'General Sans',system-ui,sans-serif;--body:'Satoshi',system-ui,sans-serif;
+  --bounce:cubic-bezier(.34,1.56,.64,1)}
 *{box-sizing:border-box;margin:0}
 html{scroll-behavior:smooth}
-body{background:var(--bg);color:var(--ink);font:400 17px/1.6 var(--body);-webkit-font-smoothing:antialiased;overflow-x:hidden}
+body{background:var(--night);color:var(--ink);font:400 17px/1.6 var(--body);-webkit-font-smoothing:antialiased;overflow-x:hidden}
 a{color:inherit}
-:focus-visible{outline:2px solid var(--cyan);outline-offset:3px;border-radius:6px}
-h1,h2,h3{font-family:var(--head);font-weight:600;letter-spacing:-.025em;line-height:1.05;text-wrap:balance}
-.wrap{max-width:1160px;margin:0 auto;padding:0 20px}
-.eyebrow{display:inline-flex;align-items:center;gap:8px;font:500 13px/1 var(--body);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
-.eyebrow i{width:6px;height:6px;border-radius:50%;background:var(--hot);box-shadow:0 0 12px var(--hot)}
-.num{font-variant-numeric:tabular-nums}
+:focus-visible{outline:3px solid var(--sun);outline-offset:3px;border-radius:8px}
+h1,h2,h3{font-family:var(--display);font-weight:600;letter-spacing:-.02em;line-height:1;text-wrap:balance}
+h3{font-family:var(--head);letter-spacing:-.01em;line-height:1.15}
+.wrap{max-width:1180px;margin:0 auto;padding:0 20px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.eyebrow{display:inline-flex;align-items:center;gap:8px;font:700 13px/1 var(--body);letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+.eyebrow i{width:8px;height:8px;border-radius:50%;background:var(--coral);box-shadow:0 0 14px var(--coral)}
+.num{font-variant-numeric:tabular-nums;word-spacing:.12em} /* Clash Display má velmi úzkou mezeru, tisíce by splynuly */
+.light{--ink:#1d1240;--muted:#5f5880;--line:rgba(29,18,64,.12);--card:#fff;color:var(--ink)}
+
+/* progress čtení + světlo za kurzorem */
+#progress{position:fixed;top:0;left:0;right:0;height:4px;z-index:50;transform-origin:0 50%;transform:scaleX(0);background:linear-gradient(90deg,var(--teal),var(--violet),var(--pink),var(--coral),var(--sun))}
+#glow{position:fixed;left:0;top:0;width:420px;height:420px;margin:-210px 0 0 -210px;border-radius:50%;pointer-events:none;z-index:40;background:radial-gradient(circle,rgba(255,90,54,.22),rgba(123,60,255,.12) 45%,transparent 70%);mix-blend-mode:screen;opacity:0;transition:opacity .4s}
+@media (pointer:fine){body:hover #glow{opacity:1}}
+#confetti{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:60}
 
 /* horní lišta */
-.top{position:fixed;inset:0 0 auto;z-index:20;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);background:rgba(7,7,12,.55);border-bottom:1px solid rgba(255,255,255,.06)}
-.top .wrap{display:flex;align-items:center;gap:28px;height:62px}
-.logo{display:flex;align-items:center;gap:10px;font:600 17px var(--head);text-decoration:none;letter-spacing:-.01em}
-.logo svg{width:24px;height:24px}
-.top nav{display:flex;gap:24px;margin-left:auto}
-.top nav a{text-decoration:none;color:var(--muted);font-size:15px;transition:color .2s}
-.top nav a:hover{color:var(--ink)}
-.btn{display:inline-flex;align-items:center;gap:8px;padding:11px 20px;border-radius:999px;font:500 15px var(--body);text-decoration:none;border:1px solid transparent;transition:transform .2s,background .2s,border-color .2s}
-.btn:hover{transform:translateY(-1px)}
-.btn.primary{background:var(--ink);color:#0a0a10}
-.btn.ghost{border-color:rgba(255,255,255,.18);background:rgba(255,255,255,.04)}
-.btn.ghost:hover{border-color:rgba(255,255,255,.35)}
-.top .btn{padding:8px 16px;font-size:14px}
+.top{position:fixed;inset:4px 0 auto;z-index:30;padding:10px 0}
+.top .bar{display:flex;align-items:center;gap:22px;height:58px;padding:0 10px 0 20px;border-radius:999px;background:rgba(20,12,53,.6);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border:1px solid rgba(255,255,255,.12);color:#f3f0ff}
+.logo{display:flex;align-items:center;gap:10px;font:600 17px var(--head);text-decoration:none}
+.logo svg{width:26px;height:26px;animation:spin 12s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.top nav{display:flex;gap:22px;margin-left:auto}
+.top nav a{text-decoration:none;color:#c9c3e6;font-size:15px;transition:color .2s}
+.top nav a:hover{color:#fff}
+.btn{display:inline-flex;align-items:center;gap:8px;padding:14px 26px;border-radius:999px;font:700 16px var(--body);text-decoration:none;border:0;cursor:pointer;transition:transform .35s var(--bounce),box-shadow .3s,background .3s;will-change:transform}
+.btn.primary{background:var(--sun);color:#1d1240;box-shadow:0 10px 30px -8px rgba(255,210,63,.7)}
+.btn.primary:hover{box-shadow:0 16px 40px -8px rgba(255,210,63,.9)}
+.btn.ghost{background:rgba(255,255,255,.1);color:#fff;border:1px solid rgba(255,255,255,.25)}
+.btn.dark{background:#1d1240;color:#fff}
+.btn:active{transform:scale(.95)}
+.top .btn{padding:10px 18px;font-size:14px}
 
-/* hero (rozložení podle supahero / Better Stack: tmavé, nadpis uprostřed, CTA, pás čísel) */
-.hero{position:relative;min-height:100svh;display:flex;flex-direction:column;justify-content:center;text-align:center;overflow:hidden;padding:120px 0 40px}
-#plasma{position:absolute;inset:0;width:100%;height:100%;z-index:0;background:radial-gradient(60% 50% at 50% 45%,#3a1d73 0%,#120a26 55%,var(--bg) 100%)}
-.hero::after{content:"";position:absolute;inset:0;z-index:1;background:radial-gradient(70% 55% at 50% 45%,rgba(7,7,12,.15),rgba(7,7,12,.75) 80%),linear-gradient(transparent 70%,var(--bg))}
+/* hero */
+.hero{position:relative;min-height:100svh;display:flex;flex-direction:column;justify-content:center;text-align:center;overflow:hidden;padding:130px 0 50px}
+#plasma{position:absolute;inset:0;width:100%;height:100%;z-index:0;background:radial-gradient(60% 50% at 50% 45%,#6a2bd8 0%,#2a1060 55%,var(--night) 100%)}
+.hero::after{content:"";position:absolute;inset:0;z-index:1;background:radial-gradient(70% 55% at 50% 45%,transparent,rgba(11,7,32,.6) 85%)}
 .hero .wrap{position:relative;z-index:2}
-.hero h1{font-size:clamp(52px,11vw,138px);font-weight:600;margin:22px 0 22px}
-.hero h1{text-shadow:0 0 40px rgba(166,107,255,.45)}
-.hero h1 .dot{color:var(--hot);text-shadow:0 0 30px var(--hot)}
-.hero p.lead{max-width:600px;margin:0 auto;color:#c4c4d2;font-size:clamp(17px,2vw,20px)}
-.cta{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-top:34px}
-.stats{display:grid;grid-template-columns:repeat(4,1fr);margin-top:clamp(50px,9vh,96px);border-top:1px solid rgba(255,255,255,.08)}
-.stat{padding:22px 12px 0;text-align:left;border-left:1px solid rgba(255,255,255,.08)}
-.stat:first-child{border-left:0}
-.stat b{display:block;font:600 clamp(26px,3.4vw,40px)/1.1 var(--head);letter-spacing:-.02em;white-space:nowrap}
-.stat span{display:block;color:var(--muted);font-size:14px;line-height:1.45;margin-top:6px}
+.hero h1{font-size:clamp(60px,13vw,190px);font-weight:600;margin:22px 0 10px;text-shadow:0 0 60px rgba(255,90,54,.35)}
+.hero h1 .dot{color:var(--sun);text-shadow:0 0 40px var(--sun)}
+.typer{font:600 clamp(24px,3.6vw,44px)/1.2 var(--display);margin-bottom:22px}
+.typer b{font-weight:600;color:var(--sun)}
+.typer .cur{display:inline-block;width:3px;height:.9em;background:var(--sun);vertical-align:-.1em;margin-left:3px;animation:blink 1s steps(1) infinite}
+@keyframes blink{50%{opacity:0}}
+.hero p.lead{max-width:620px;margin:0 auto;color:#e3ddff;font-size:clamp(17px,2vw,21px)}
+.cta{display:flex;gap:14px;justify-content:center;flex-wrap:wrap;margin-top:34px}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:clamp(46px,8vh,90px)}
+.stat{padding:18px 18px;text-align:left;border-radius:20px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.12);backdrop-filter:blur(8px)}
+.stat b{display:block;font:600 clamp(26px,3.2vw,40px)/1.1 var(--display);white-space:nowrap}
+.stat:nth-child(1) b{color:var(--sun)}.stat:nth-child(2) b{color:var(--teal)}.stat:nth-child(3) b{color:var(--pink)}.stat:nth-child(4) b{color:#ff8a66}
+.stat span{display:block;color:#c9c3e6;font-size:14px;line-height:1.45;margin-top:6px}
+.floaty{position:absolute;z-index:2;font-size:clamp(28px,4vw,54px);filter:drop-shadow(0 10px 20px rgba(0,0,0,.4));animation:float 6s ease-in-out infinite;pointer-events:none}
+@keyframes float{50%{transform:translateY(-18px) rotate(8deg)}}
 
-/* kawai: blur-in po písmenkách */
+/* marquee */
+.mqwrap{overflow:hidden;margin-top:-30px;padding:30px 0 20px;position:relative;z-index:3;margin-bottom:-20px} /* drží natočené pásy v šířce obrazovky */
+.marquee{overflow:hidden;padding:18px 0;font:600 clamp(22px,3vw,36px)/1 var(--display);white-space:nowrap;position:relative;z-index:3}
+.marquee.a{background:var(--sun);color:#1d1240;transform:rotate(-2deg);margin:0 -10px}
+.marquee.b{background:var(--pink);color:#fff;transform:rotate(1.5deg);margin:-8px -10px 0}
+.marquee .track{display:inline-flex;gap:40px;padding-right:40px;animation:mq 30s linear infinite}
+.marquee.b .track{animation-direction:reverse;animation-duration:36s}
+@keyframes mq{to{transform:translateX(-50%)}}
+
+/* kawai: blur-in po písmenkách + slide-up */
 .split .w{display:inline-block;white-space:nowrap}
-.split .c{display:inline-block;opacity:0;filter:blur(14px);transform:translateY(.25em) scale(1.08)}
-.split.go .c{animation:blurIn .9s cubic-bezier(.2,.7,.2,1) forwards;animation-delay:calc(var(--i)*32ms)}
+.split .c{display:inline-block;opacity:0;filter:blur(14px);transform:translateY(.3em) scale(1.1)}
+.split.go .c{animation:blurIn .9s cubic-bezier(.2,.7,.2,1) forwards;animation-delay:calc(var(--i)*30ms)}
 @keyframes blurIn{to{opacity:1;filter:blur(0);transform:none}}
-/* kawai: slide-up reveal */
-.reveal{opacity:0;transform:translateY(28px);transition:opacity .9s ease,transform .9s cubic-bezier(.2,.7,.2,1)}
+.reveal{opacity:0;transform:translateY(40px) scale(.98);transition:opacity .9s ease,transform .9s var(--bounce)}
 .reveal.in{opacity:1;transform:none}
 
-section{padding:clamp(80px,12vw,140px) 0}
-.head{display:grid;grid-template-columns:1.1fr 1fr;gap:40px;align-items:end;margin-bottom:48px}
-.head h2{font-size:clamp(36px,5.4vw,64px);margin-top:14px}
-.head p{color:var(--muted);max-width:460px}
+section{position:relative;padding:clamp(90px,12vw,150px) 0;overflow:hidden;overflow:clip} /* clip: hidden by rozbil position:sticky */
+.head{display:grid;grid-template-columns:1.2fr 1fr;gap:40px;align-items:end;margin-bottom:50px;position:relative;z-index:1}
+.head h2,.big-h{font-size:clamp(42px,6.4vw,84px);margin-top:14px}
+.head p{color:var(--muted);max-width:470px;font-size:18px}
+.hl{color:var(--coral)} /* ne background-clip: na textu rozděleném po písmenkách by zmizel */
+.blob{position:absolute;border-radius:50%;filter:blur(50px);opacity:.55;pointer-events:none;z-index:0;will-change:transform}
 
-/* 21st: bento se spotlightem */
-.bento{display:grid;grid-template-columns:repeat(6,1fr);gap:14px}
-.card{--x:50%;--y:50%;position:relative;grid-column:span 2;padding:28px;border-radius:22px;background:var(--card);border:1px solid var(--line);overflow:hidden;isolation:isolate;min-height:220px;display:flex;flex-direction:column}
-.card::before{content:"";position:absolute;inset:0;z-index:-1;opacity:0;transition:opacity .3s;background:radial-gradient(380px circle at var(--x) var(--y),rgba(166,107,255,.16),transparent 60%)}
-.card::after{content:"";position:absolute;inset:0;border-radius:inherit;padding:1px;pointer-events:none;opacity:0;transition:opacity .3s;background:radial-gradient(260px circle at var(--x) var(--y),rgba(255,160,110,.8),transparent 60%);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude}
-.card:hover::before,.card:hover::after{opacity:1}
+/* sekce: bolest → naděje (krémová) */
+.s-cream{background:var(--cream)}
+.bento{display:grid;grid-template-columns:repeat(6,1fr);gap:16px;position:relative;z-index:1;perspective:1200px}
+.card{--x:50%;--y:50%;position:relative;grid-column:span 2;padding:30px;border-radius:28px;overflow:hidden;isolation:isolate;min-height:240px;display:flex;flex-direction:column;transition:transform .5s var(--bounce),box-shadow .4s;transform-style:preserve-3d;box-shadow:0 20px 40px -24px rgba(29,18,64,.5)}
+.card::before{content:"";position:absolute;inset:0;z-index:-1;opacity:0;transition:opacity .3s;background:radial-gradient(360px circle at var(--x) var(--y),rgba(255,255,255,.45),transparent 60%)}
+.card:hover::before{opacity:1}
+.card:hover{box-shadow:0 34px 60px -24px rgba(29,18,64,.6)}
 .card.wide{grid-column:span 4}.card.half{grid-column:span 3}.card.full{grid-column:span 6;min-height:0}
-.card .ic{width:42px;height:42px;border-radius:12px;display:grid;place-items:center;background:rgba(255,255,255,.05);border:1px solid var(--line);margin-bottom:auto}
-.card .ic svg{width:22px;height:22px}
-.card h3{font-size:22px;margin:26px 0 8px}
-.card p{color:var(--muted);font-size:15.5px}
-.card .big{font:600 clamp(44px,6vw,72px)/1 var(--head);letter-spacing:-.03em;margin:20px 0 6px;background:linear-gradient(90deg,var(--hot),#ffc08f);-webkit-background-clip:text;background-clip:text;color:transparent}
-.card small{color:#62637a;font-size:13px;margin-top:10px}
+.card .emo{font-size:44px;line-height:1;margin-bottom:auto;transition:transform .5s var(--bounce)}
+.card:hover .emo{transform:scale(1.25) rotate(-10deg)}
+.card h3{font-size:24px;margin:26px 0 8px}
+.card p{font-size:16px;opacity:.82}
+.card .bignum{font:600 clamp(56px,8vw,104px)/.95 var(--display);letter-spacing:-.03em;margin:18px 0 4px}
+.card small{opacity:.7;font-size:13px;margin-top:10px}
+.c-sun{background:var(--sun);color:#1d1240}.c-teal{background:var(--teal);color:#08302d}
+.c-pink{background:var(--pink);color:#fff}.c-violet{background:var(--violet);color:#fff}
+.c-night{background:#1d1240;color:#fff}
 
-/* tokamak */
-.tok{display:grid;grid-template-columns:1.15fr 1fr;gap:50px;align-items:center}
-.stage{position:relative;aspect-ratio:1/1;border-radius:28px;background:radial-gradient(circle at 50% 50%,#1a1030,var(--bg2) 70%);border:1px solid var(--line);overflow:hidden}
+/* tokamak + scrollytelling */
+.s-violet{background:radial-gradient(80% 60% at 20% 30%,#3a17a0,transparent 70%),radial-gradient(60% 50% at 90% 80%,#a0175f,transparent 70%),var(--navy)}
+.tok{display:grid;grid-template-columns:1.1fr 1fr;gap:60px;align-items:start}
+.stage{position:sticky;top:100px;aspect-ratio:1/1;border-radius:32px;background:radial-gradient(circle at 50% 50%,rgba(255,90,54,.18),rgba(11,7,32,.6) 70%);border:1px solid var(--line);overflow:hidden}
 .stage canvas{position:absolute;inset:0;width:100%;height:100%}
-.stage .tag{position:absolute;left:18px;bottom:16px;font-size:13px;color:var(--muted)}
-.steps{list-style:none;padding:0;counter-reset:s}
-.steps li{counter-increment:s;position:relative;padding:20px 0 20px 58px;border-top:1px solid var(--line)}
-.steps li:last-child{border-bottom:1px solid var(--line)}
-.steps li::before{content:counter(s,decimal-leading-zero);position:absolute;left:0;top:21px;font:600 15px var(--head);color:var(--hot)}
-.steps b{font:600 19px var(--head);display:block;margin-bottom:4px}
-.steps span{color:var(--muted);font-size:15.5px}
+.stage .tag{position:absolute;left:18px;right:18px;bottom:16px;display:flex;justify-content:space-between;gap:10px;font:600 14px var(--head)}
+.stage .tag span:last-child{color:var(--sun)}
+.steps{list-style:none;padding:0}
+.steps li{position:relative;padding:34px 0 34px 74px;margin-bottom:24vh;opacity:.35;transition:opacity .5s,transform .6s var(--bounce)}
+.steps li:last-child{margin-bottom:10vh}
+.steps li.active{opacity:1;transform:translateX(8px)}
+.steps li::before{content:attr(data-n);position:absolute;left:0;top:30px;width:52px;height:52px;border-radius:16px;display:grid;place-items:center;font:600 20px var(--display);background:rgba(255,255,255,.08);border:1px solid var(--line);transition:background .4s,color .4s,transform .5s var(--bounce)}
+.steps li.active::before{background:var(--sun);color:#1d1240;transform:rotate(-8deg) scale(1.1)}
+.steps b{font:600 clamp(24px,2.6vw,32px)/1.1 var(--display);display:block;margin-bottom:8px}
+.steps span{color:var(--muted);font-size:17px}
 
-/* časová osa */
-.line{position:relative;display:grid;gap:0}
-.line::before{content:"";position:absolute;left:110px;top:8px;bottom:8px;width:1px;background:linear-gradient(var(--violet),var(--hot) 60%,rgba(255,122,61,.15))}
-.ev{display:grid;grid-template-columns:110px 1fr;gap:34px;padding:18px 0}
-.ev .y{font:600 22px var(--head);text-align:right;padding-right:22px;position:relative}
-.ev .y::after{content:"";position:absolute;right:-5px;top:11px;width:9px;height:9px;border-radius:50%;background:var(--bg);border:2px solid var(--hot)}
-.ev.done .y::after{background:var(--hot);box-shadow:0 0 14px var(--hot)}
-.ev h3{font-size:20px;margin-bottom:4px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
-.ev p{color:var(--muted);font-size:15.5px;max-width:640px}
-.pill{font:500 12px var(--body);letter-spacing:.04em;padding:3px 10px;border-radius:999px;border:1px solid}
-.pill.ok{color:#7ee6a8;border-color:rgba(126,230,168,.35)}
-.pill.plan{color:#c9b3ff;border-color:rgba(201,179,255,.35)}
+/* kalkulačka (žlutá) */
+.s-sun{background:var(--sun)}
+.calc{display:grid;grid-template-columns:1fr 1.15fr;gap:30px;align-items:stretch;position:relative;z-index:1}
+.panel{background:#fff;border-radius:32px;padding:clamp(24px,4vw,40px);box-shadow:0 30px 60px -30px rgba(29,18,64,.45)}
+.presets{display:flex;flex-wrap:wrap;gap:8px;margin:20px 0 26px}
+.presets button{all:unset;cursor:pointer;padding:9px 16px;border-radius:999px;background:#f3efff;font:600 14px var(--head);transition:transform .35s var(--bounce),background .2s}
+.presets button:hover{transform:translateY(-3px)}
+.presets button[aria-pressed=true]{background:var(--violet);color:#fff}
+.presets button:focus-visible{outline:3px solid var(--violet);outline-offset:2px}
+.kwh{font:600 clamp(48px,7vw,80px)/1 var(--display);letter-spacing:-.03em}
+.kwh small{white-space:nowrap;font-size:.35em;color:var(--muted);letter-spacing:0}
+input[type=range]{width:100%;margin:18px 0 6px;accent-color:var(--violet);height:28px;cursor:pointer}
+.scale{display:flex;justify-content:space-between;color:var(--muted);font-size:13px}
+.assume{margin-top:22px;font-size:13px;color:var(--muted)}
+.result{background:#1d1240;color:#fff;border-radius:32px;padding:clamp(24px,4vw,40px);display:flex;flex-direction:column;gap:18px}
+.result .label{color:#c9c3e6;font-size:15px}
+.result .g{font:600 clamp(64px,10vw,128px)/.9 var(--display);letter-spacing:-.04em;background:linear-gradient(90deg,var(--sun),var(--coral),var(--pink));-webkit-background-clip:text;background-clip:text;color:transparent}
+.vs{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.vs div{background:rgba(255,255,255,.08);border-radius:18px;padding:14px 16px}
+.vs b{display:block;font:600 28px var(--display)}
+.vs span{font-size:13px;color:#c9c3e6}
+.pile{display:flex;flex-wrap:wrap;gap:2px;font-size:20px;line-height:1;min-height:24px}
+.pile i{font-style:normal;animation:pop .45s var(--bounce) both}
+@keyframes pop{from{transform:scale(0)}}
 
-/* glóbus (originkit Globe) */
+/* časová osa (tyrkysová) */
+.s-teal{background:linear-gradient(180deg,#d9fbf7,#bff3ec)}
+.line{position:relative;z-index:1}
+.line::before{content:"";position:absolute;left:120px;top:8px;bottom:8px;width:4px;border-radius:4px;background:linear-gradient(var(--teal),var(--violet) 60%,rgba(123,60,255,.15))}
+.ev{display:grid;grid-template-columns:120px 1fr;gap:40px;padding:14px 0}
+.ev .y{font:600 26px var(--display);text-align:right;padding-right:26px;position:relative}
+.ev .y::after{content:"";position:absolute;right:-8px;top:8px;width:16px;height:16px;border-radius:50%;background:#fff;border:3px solid var(--violet)}
+.ev.done .y::after{background:var(--violet);box-shadow:0 0 0 6px rgba(123,60,255,.2)}
+.ev .box{background:#fff;border-radius:22px;padding:18px 22px;box-shadow:0 14px 30px -20px rgba(8,48,45,.5);transition:transform .4s var(--bounce)}
+.ev .box:hover{transform:translateX(8px) rotate(-.5deg)}
+.ev h3{font-size:21px;margin-bottom:4px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.ev p{color:var(--muted);font-size:16px}
+.pill{font:700 12px var(--body);padding:4px 11px;border-radius:999px}
+.pill.ok{background:#d7f7e4;color:#0d6b3a}
+.pill.plan{background:#ece4ff;color:#5a2ccf}
+
+/* glóbus (noc) */
+.s-navy{background:radial-gradient(60% 60% at 25% 50%,#2b1a7a,transparent 70%),var(--navy)}
 .geo{display:grid;grid-template-columns:1fr 1fr;gap:40px;align-items:center}
 .globe{position:relative;aspect-ratio:1/1;cursor:grab;touch-action:pan-y}
 .globe:active{cursor:grabbing}
 .globe canvas{width:100%;height:100%;display:block}
-.sites{list-style:none;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:8px}
-.sites button{all:unset;box-sizing:border-box;width:100%;cursor:pointer;display:block;padding:12px 14px;border-radius:14px;border:1px solid var(--line);background:var(--card);transition:border-color .2s,background .2s}
-.sites button:hover,.sites button[aria-pressed=true]{border-color:rgba(255,122,61,.6);background:#171320}
-.sites button:focus-visible{outline:2px solid var(--cyan);outline-offset:2px}
+.sites{list-style:none;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.sites button{all:unset;box-sizing:border-box;width:100%;cursor:pointer;display:block;padding:13px 15px;border-radius:16px;border:1px solid var(--line);background:var(--card);transition:transform .35s var(--bounce),border-color .2s,background .2s}
+.sites button:hover{transform:translateY(-3px);border-color:rgba(255,210,63,.6)}
+.sites button[aria-pressed=true]{background:var(--sun);color:#1d1240;border-color:var(--sun)}
+.sites button[aria-pressed=true] span{color:#4a3d10}
+.sites button:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
 .sites b{display:block;font:600 15px var(--head)}
 .sites span{font-size:13px;color:var(--muted)}
 
-/* Česko */
-.cz{border-radius:28px;padding:clamp(30px,5vw,60px);background:linear-gradient(135deg,#1b1230,#0f0f19 55%);border:1px solid var(--line);display:grid;grid-template-columns:1.3fr 1fr;gap:40px;align-items:center;position:relative;overflow:hidden}
-.cz::before{content:"";position:absolute;width:420px;height:420px;right:-120px;top:-160px;border-radius:50%;background:radial-gradient(var(--hot),transparent 65%);opacity:.25;filter:blur(30px)}
-.cz h2{font-size:clamp(32px,4.6vw,54px);margin:14px 0 16px}
-.cz p{color:#b7b8c8}
-.cz dl{display:grid;gap:18px;position:relative}
-.cz dt{color:var(--muted);font-size:14px}
-.cz dd{font:600 30px var(--head);letter-spacing:-.02em;margin:0}
+/* Česko (bílá s trikolórou) */
+.s-white{background:#fff}
+.cz{border-radius:36px;padding:clamp(30px,5vw,64px);background:linear-gradient(135deg,#11457e 0%,#11457e 38%,#fff 38.2%,#fff 61.8%,#d7141a 62%);display:grid;grid-template-columns:1.3fr 1fr;gap:40px;align-items:center;position:relative;overflow:hidden;box-shadow:0 40px 80px -40px rgba(17,69,126,.6)}
+.cz > div{background:rgba(255,255,255,.94);border-radius:26px;padding:clamp(22px,3vw,34px);color:#1d1240}
+.cz h2{font-size:clamp(34px,4.6vw,58px);margin:14px 0 16px}
+.cz p{color:#4b4668}
+.cz dl{display:grid;gap:16px}
+.cz dt{color:#6b6690;font-size:14px}
+.cz dd{font:600 32px var(--display);margin:0}
 
-footer{padding:60px 0 70px;border-top:1px solid var(--line);color:var(--muted);font-size:14px}
+/* finální CTA */
+.s-final{background:linear-gradient(120deg,var(--coral),var(--pink) 50%,var(--violet));text-align:center;color:#fff}
+.s-final h2{font-size:clamp(52px,10vw,150px);margin-bottom:24px}
+.s-final p{font-size:clamp(18px,2.2vw,22px);max-width:620px;margin:0 auto 36px;opacity:.92}
+.s-final .btn{font-size:18px;padding:18px 34px}
+#shared{display:block;margin-top:16px;font-weight:700;min-height:1.6em}
+
+footer{padding:60px 0 70px;background:var(--night);color:var(--muted);font-size:14px}
 footer ol{padding-left:18px;margin:12px 0 26px;columns:2;column-gap:40px}
 footer li{margin-bottom:6px;break-inside:avoid}
-footer a{color:#b9bacb}
+footer a{color:#d4cff0}
 
 @media (max-width:860px){
   .top nav{display:none}.top .btn{margin-left:auto}
-  .stats{grid-template-columns:1fr 1fr}.stat:nth-child(3){border-left:0}.stat{padding-bottom:20px}
-  .head,.tok,.geo,.cz{grid-template-columns:1fr}
+  .stats{grid-template-columns:1fr 1fr}
+  .head,.tok,.geo,.cz,.calc{grid-template-columns:1fr}
   .bento{grid-template-columns:1fr}.card,.card.wide,.card.half,.card.full{grid-column:auto}
-  .line::before{left:66px}.ev{grid-template-columns:66px 1fr;gap:22px}.ev .y{font-size:17px;padding-right:14px}
+  .stage{position:sticky;top:80px;width:100%;max-width:250px;margin:0 auto;z-index:2;background:#140c35}
+  .steps li{margin-bottom:30vh;padding-left:66px}
+  .line::before{left:70px}.ev{grid-template-columns:70px 1fr;gap:26px}.ev .y{font-size:19px;padding-right:18px}
+  .cz{background:linear-gradient(180deg,#11457e 0 30%,#fff 30% 65%,#d7141a 65%)}
   footer ol{columns:1}
 }
-@media (max-width:420px){.sites{grid-template-columns:1fr}}
+@media (max-width:420px){.lt{display:none}.top .bar{padding-left:14px}.sites{grid-template-columns:1fr}.vs{grid-template-columns:1fr}}
 @media (prefers-reduced-motion:reduce){
   html{scroll-behavior:auto}
-  .split .c,.reveal{opacity:1;filter:none;transform:none;animation:none!important;transition:none}
+  *,*::before,*::after{animation:none!important;transition:none!important}
+  .split .c,.reveal{opacity:1;filter:none;transform:none}
+  #glow{display:none}
 }
 </style>
 </head>
 <body>
+<div id="progress" aria-hidden="true"></div>
+<div id="glow" aria-hidden="true"></div>
+<canvas id="confetti" aria-hidden="true"></canvas>
 
 <header class="top">
-  <div class="wrap">
+  <div class="wrap"><div class="bar">
     <a class="logo" href="#" aria-label="Hvězda v krabici, začátek stránky">
-      <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><ellipse cx="12" cy="12" rx="10" ry="4.5" stroke="#ff7a3d" stroke-width="1.8"/><ellipse cx="12" cy="12" rx="10" ry="4.5" stroke="#a66bff" stroke-width="1.8" transform="rotate(60 12 12)"/><circle cx="12" cy="12" r="2.4" fill="#fff"/></svg>
-      Hvězda v krabici
+      <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><ellipse cx="12" cy="12" rx="10" ry="4.5" stroke="#ffd23f" stroke-width="1.8"/><ellipse cx="12" cy="12" rx="10" ry="4.5" stroke="#ff4fa3" stroke-width="1.8" transform="rotate(60 12 12)"/><ellipse cx="12" cy="12" rx="10" ry="4.5" stroke="#19d3c5" stroke-width="1.8" transform="rotate(120 12 12)"/><circle cx="12" cy="12" r="2.4" fill="#fff"/></svg>
+      <span class="lt">Hvězda v krabici</span>
     </a>
     <nav aria-label="Sekce">
-      <a href="#proc">Proč</a><a href="#jak">Jak to funguje</a><a href="#zavod">Závod</a><a href="#mapa">Mapa</a><a href="#cesko">Česko</a>
+      <a href="#proc">Proč</a><a href="#jak">Jak</a><a href="#spocitej">Spočítej si</a><a href="#zavod">Závod</a><a href="#mapa">Mapa</a>
     </nav>
-    <a class="btn primary" href="#zavod">Časová osa</a>
-  </div>
+    <a class="btn primary mag" href="#spocitej">Spočítej si ⚡</a>
+  </div></div>
 </header>
 
 <main>
+<!-- NADĚJE -->
 <section class="hero" aria-labelledby="h1">
   <canvas id="plasma" aria-hidden="true"></canvas>
+  <span class="floaty" style="left:8%;top:22%" aria-hidden="true">☀️</span>
+  <span class="floaty" style="right:9%;top:30%;animation-delay:-2s" aria-hidden="true">⚛️</span>
+  <span class="floaty" style="left:14%;bottom:24%;animation-delay:-4s" aria-hidden="true">🌊</span>
+  <span class="floaty" style="right:13%;bottom:30%;animation-delay:-1s" aria-hidden="true">⚡</span>
   <div class="wrap">
-    <span class="eyebrow"><i></i>Jaderná fúze · energie příští generace</span>
+    <span class="eyebrow" style="color:#e3ddff"><i></i>Jaderná fúze · energie, která mění hru</span>
     <h1 id="h1" class="split" data-auto>Hvězda v&nbsp;krabici<span class="dot">.</span></h1>
-    <p class="lead reveal">Fúze slučuje lehká jádra vodíku, stejně jako Slunce. Bez CO₂, bez řetězové reakce, s palivem z mořské vody. Po sedmdesáti letech výzkumu se z vědy stává inženýrský závod.</p>
+    <p class="typer"><span class="sr">Energie bez CO₂, z mořské vody, bez rizika výbuchu, na miliony let.</span><span aria-hidden="true">Energie <b id="typed"></b><span class="cur"></span></span></p>
+    <p class="lead reveal">Představ si elektrárnu, která jede na vodu z moře a nemůže vybuchnout. Fyzici na ní pracují 70 let. A právě teď se to láme.</p>
     <div class="cta reveal">
-      <a class="btn primary" href="#jak">Jak to funguje <span aria-hidden="true">→</span></a>
-      <a class="btn ghost" href="#mapa">Kde se staví</a>
+      <a class="btn primary mag" href="#spocitej">Kolik paliva spotřebuješ ty? <span aria-hidden="true">→</span></a>
+      <a class="btn ghost mag" href="#jak">Jak to funguje</a>
     </div>
     <div class="stats" id="stats"></div>
   </div>
 </section>
 
-<section id="proc">
+<div class="mqwrap">
+<div class="marquee a" aria-hidden="true"><div class="track" id="mq1"></div></div>
+<div class="marquee b" aria-hidden="true"><div class="track" id="mq2"></div></div>
+</div>
+
+<!-- BOLEST → NADĚJE -->
+<section id="proc" class="s-cream light">
+  <div class="blob" data-speed=".15" style="width:420px;height:420px;background:var(--pink);right:-120px;top:40px"></div>
+  <div class="blob" data-speed="-.1" style="width:360px;height:360px;background:var(--teal);left:-120px;bottom:0"></div>
   <div class="wrap">
     <div class="head">
-      <div><span class="eyebrow"><i></i>Proč na tom záleží</span><h2 class="split">Energie, která nehoří.</h2></div>
-      <p class="reveal">Fúze nespaluje nic a neštěpí těžký uran. Kombinuje výhody jádra (stálý výkon, malá plocha) s minimem jeho nevýhod.</p>
+      <div><span class="eyebrow"><i></i>Proč na tom záleží</span><h2 class="split">Svět chce víc energie. Planeta <span class="hl">méně CO₂.</span></h2></div>
+      <p class="reveal">Fúze slibuje obojí: stálý výkon jako jádro, bez řetězové reakce a bez dlouhodobého odpadu. Proto se do ní dnes sypou miliardy.</p>
     </div>
     <div class="bento">
-      <article class="card wide reveal">
-        <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="#ff7a3d" stroke-width="1.8" aria-hidden="true"><path d="M12 3s6 6.5 6 11a6 6 0 0 1-12 0c0-4.5 6-11 6-11Z"/></svg></div>
-        <div class="big num" id="coal">≈ 0 t</div>
+      <article class="card wide c-sun tilt reveal">
+        <div class="emo" aria-hidden="true">🪨</div>
+        <div class="bignum num" id="coal">≈ 0 t</div>
         <h3 style="margin-top:0">uhlí v jednom gramu paliva</h3>
         <p>Tolik energie uvolní fúze 1 g směsi deuteria a tritia. Deuterium se získává z vody, tritium se vyrábí z lithia přímo v reaktoru.</p>
         <small id="coalnote"></small>
       </article>
-      <article class="card reveal">
-        <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="#a66bff" stroke-width="1.8" aria-hidden="true"><path d="M5 12h14M12 5v14"/><circle cx="12" cy="12" r="9"/></svg></div>
+      <article class="card c-violet tilt reveal">
+        <div class="emo" aria-hidden="true">🛡️</div>
         <h3>Nemůže se vymknout</h3>
         <p>Žádná řetězová reakce. Když se cokoli pokazí, plazma zchladne a reakce sama ustane.</p>
       </article>
-      <article class="card half reveal">
-        <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="#5fe3ff" stroke-width="1.8" aria-hidden="true"><path d="M4 18c4-1 6-5 8-12 2 7 4 11 8 12"/></svg></div>
+      <article class="card half c-teal tilt reveal">
+        <div class="emo" aria-hidden="true">🌱</div>
         <h3>Nulové emise CO₂</h3>
         <p>Produktem reakce je helium, inertní plyn. Elektrárna nespaluje žádné fosilní palivo.</p>
       </article>
-      <article class="card half reveal">
-        <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="#ff7a3d" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg></div>
+      <article class="card half c-pink tilt reveal">
+        <div class="emo" aria-hidden="true">⏳</div>
         <h3>Krátce žijící odpad</h3>
         <p>Radioaktivní je hlavně ozářená konstrukce reaktoru, a to na desítky až stovky let, ne na tisíciletí.</p>
       </article>
-      <article class="card full reveal">
-        <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="#a66bff" stroke-width="1.8" aria-hidden="true"><path d="M3 20h18M6 20V9l6-5 6 5v11"/></svg></div>
+      <article class="card full c-night tilt reveal">
+        <div class="emo" aria-hidden="true">🧗</div>
         <h3>Háček: zatím jen na papíře</h3>
         <p>Žádná fúzní elektrárna ještě nedodala proud do sítě. Experimenty už energii z paliva získaly, celé zařízení ale zatím spotřebuje víc, než vyrobí. Rozhodne inženýrství: materiály, magnety, výroba tritia a cena.</p>
       </article>
@@ -217,26 +313,66 @@ footer a{color:#b9bacb}
   </div>
 </section>
 
-<section id="jak" style="background:linear-gradient(var(--bg),var(--bg2) 30%,var(--bg2) 70%,var(--bg))">
-  <div class="wrap tok">
-    <div class="stage reveal">
-      <canvas id="torus" role="img" aria-label="Animace tokamaku: částice plazmatu krouží po šroubovicích uvnitř prstence magnetických cívek"></canvas>
-      <span class="tag">Tokamak: plazma drží magnetické pole, ne stěny</span>
+<!-- JAK: scrollytelling -->
+<section id="jak" class="s-violet">
+  <div class="wrap">
+    <div class="head">
+      <div><span class="eyebrow"><i></i>Jak to funguje</span><h2 class="split">Slunce v&nbsp;magnetické kleci.</h2></div>
+      <p class="reveal">Scrolluj a sleduj, co se děje uvnitř tokamaku. Každý krok rozpálí plazma o kus víc.</p>
     </div>
-    <div>
-      <span class="eyebrow"><i></i>Jak to funguje</span>
-      <h2 class="split" style="font-size:clamp(36px,5vw,58px);margin:14px 0 30px">Slunce v magnetické kleci.</h2>
-      <ol class="steps">
-        <li class="reveal"><b>Ohřát na 150 milionů °C</b><span>Desetkrát víc než jádro Slunce. Jen tak se jádra srazí dost prudce, aby se slila.</span></li>
-        <li class="reveal"><b>Udržet bez dotyku</b><span>Supravodivé magnety svinou plazma do prstence. Kdyby se dotklo stěny, okamžitě vychladne.</span></li>
-        <li class="reveal"><b>Zachytit neutrony</b><span>Každá reakce vystřelí rychlý neutron. Obal reaktoru ho zachytí, ohřeje se a z lithia vyrobí nové tritium.</span></li>
-        <li class="reveal"><b>Teplo na proud</b><span>Dál jako v běžné elektrárně: pára, turbína, generátor.</span></li>
+    <div class="tok">
+      <div class="stage">
+        <canvas id="torus" role="img" aria-label="Animace tokamaku: částice plazmatu krouží po šroubovicích uvnitř prstence magnetických cívek"></canvas>
+        <div class="tag"><span>Tokamak</span><span id="stagelabel">krok 1 ze 4</span></div>
+      </div>
+      <ol class="steps" id="steps">
+        <li data-n="01"><b>Ohřát na 150 milionů °C 🔥</b><span>Desetkrát víc než jádro Slunce. Jen tak se jádra srazí dost prudce, aby se slila.</span></li>
+        <li data-n="02"><b>Udržet bez dotyku 🧲</b><span>Supravodivé magnety svinou plazma do prstence. Kdyby se dotklo stěny, okamžitě vychladne.</span></li>
+        <li data-n="03"><b>Zachytit neutrony 💥</b><span>Každá reakce vystřelí rychlý neutron. Obal reaktoru ho zachytí, ohřeje se a z lithia vyrobí nové tritium.</span></li>
+        <li data-n="04"><b>Teplo na proud ⚡</b><span>Dál jako v běžné elektrárně: pára, turbína, generátor.</span></li>
       </ol>
     </div>
   </div>
 </section>
 
-<section id="zavod">
+<!-- HRA: kalkulačka -->
+<section id="spocitej" class="s-sun light">
+  <div class="blob" data-speed=".12" style="width:380px;height:380px;background:var(--coral);left:-140px;top:-60px;opacity:.35"></div>
+  <div class="wrap">
+    <div class="head">
+      <div><span class="eyebrow" style="color:#5a4300"><i></i>Spočítej si</span><h2 class="split">Kolik paliva by spálil tvůj domov?</h2></div>
+      <p class="reveal" style="color:#5a4300">Posuň jezdcem roční spotřebu elektřiny a porovnej fúzi s uhlím.</p>
+    </div>
+    <div class="calc">
+      <div class="panel reveal">
+        <label for="kwhIn" style="font:600 16px var(--head)">Roční spotřeba elektřiny</label>
+        <div class="kwh num"><span id="kwhOut">3 500</span> <small>kWh/rok</small></div>
+        <input id="kwhIn" type="range" min="500" max="20000" step="100" value="3500">
+        <div class="scale"><span>500</span><span>20 000 kWh</span></div>
+        <div class="presets" role="group" aria-label="Orientační předvolby">
+          <button type="button" data-k="2000">🏢 Byt</button>
+          <button type="button" data-k="4500">🏡 Rodinný dům</button>
+          <button type="button" data-k="8000">🚗 Dům + elektroauto</button>
+          <button type="button" data-k="15000">🔥 Dům s tepelným čerpadlem</button>
+        </div>
+        <p class="assume">Předvolby jsou jen orientační. Předpoklad: elektrárna přemění 35 % tepla na elektřinu (fúzní i uhelná), 1 g D-T ≈ 339 GJ, uhlí ≈ 25 GJ/t, mořská voda ≈ 33 g deuteria na m³.</p>
+      </div>
+      <div class="result reveal" aria-live="polite">
+        <span class="label">Fúzní palivo na celý rok</span>
+        <div class="g num" id="gOut">0,11 g</div>
+        <div class="vs">
+          <div><b class="num" id="waterOut">1,3 l</b><span>mořské vody dá potřebné deuterium 🌊</span></div>
+          <div><b class="num" id="coalOut">1,4 t</b><span>uhlí by uhelná elektrárna spálila 🪨</span></div>
+        </div>
+        <span class="label" id="pileLabel">Každý kámen = 100 kg uhlí</span>
+        <div class="pile" id="pile" aria-hidden="true"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- DŮKAZ: časová osa -->
+<section id="zavod" class="s-teal light">
   <div class="wrap">
     <div class="head">
       <div><span class="eyebrow"><i></i>Závod</span><h2 class="split">Od rekordů k&nbsp;elektrárnám.</h2></div>
@@ -246,39 +382,51 @@ footer a{color:#b9bacb}
   </div>
 </section>
 
-<section id="mapa" style="padding-top:0">
+<section id="mapa" class="s-navy">
   <div class="wrap geo">
     <div class="globe reveal"><canvas id="globe" role="img" aria-label="Otáčející se glóbus s vyznačenými fúzními zařízeními. Táhnutím ho otočíš."></canvas></div>
     <div>
       <span class="eyebrow"><i></i>Mapa</span>
-      <h2 class="split" style="font-size:clamp(36px,5vw,58px);margin:14px 0 14px">Kde se staví hvězdy.</h2>
-      <p class="reveal" style="color:var(--muted);margin-bottom:24px">Klikni na zařízení a glóbus se k němu otočí.</p>
+      <h2 class="split big-h" style="margin-bottom:14px">Kde se staví hvězdy.</h2>
+      <p class="reveal" style="color:var(--muted);margin-bottom:24px">Klikni na zařízení a glóbus se k němu otočí. Nebo ho roztoč myší.</p>
       <ul class="sites" id="sites"></ul>
     </div>
   </div>
 </section>
 
-<section id="cesko" style="padding-top:0">
+<section id="cesko" class="s-white">
   <div class="wrap">
     <div class="cz reveal">
       <div>
-        <span class="eyebrow"><i></i>Česko</span>
+        <span class="eyebrow"><i></i>Česko 🇨🇿</span>
         <h2 class="split">Tokamak COMPASS-U v&nbsp;Praze.</h2>
         <p>Ústav fyziky plazmatu AV ČR staví v Praze-Libni nový tokamak s velmi silným magnetickým polem. Bude zkoumat, jak plazma působí na stěny reaktoru, a tím pomáhat evropskému programu kolem ITER.</p>
       </div>
-      <dl>
-        <div><dt>Magnetické pole</dt><dd class="num" data-shuffle>až 5 T</dd></div>
-        <div><dt>Provozovatel</dt><dd style="font-size:22px">Ústav fyziky plazmatu AV&nbsp;ČR</dd></div>
-        <div><dt>Role</dt><dd style="font-size:22px">interakce plazmatu se stěnou</dd></div>
-      </dl>
+      <div>
+        <dl>
+          <div><dt>Magnetické pole</dt><dd class="num" data-shuffle>až 5 T</dd></div>
+          <div><dt>Provozovatel</dt><dd style="font-size:22px">Ústav fyziky plazmatu AV&nbsp;ČR</dd></div>
+          <div><dt>Role</dt><dd style="font-size:22px">interakce plazmatu se stěnou</dd></div>
+        </dl>
+      </div>
     </div>
+  </div>
+</section>
+
+<!-- VÝZVA -->
+<section class="s-final">
+  <div class="wrap">
+    <h2 class="split">Budoucnost se zapaluje teď.</h2>
+    <p class="reveal">Za pár let budou fúzní elektrárny v novinách každý týden. Pošli tuhle stránku někomu, kdo by to měl vědět dřív.</p>
+    <button class="btn primary mag" id="share" type="button">Sdílet stránku 🚀</button>
+    <span id="shared" role="status"></span>
   </div>
 </section>
 </main>
 
 <footer>
   <div class="wrap">
-    <b style="color:var(--ink)">Zdroje</b>
+    <b style="color:#fff">Zdroje</b>
     <ol>
       <li><a href="https://www.iter.org">ITER Organization</a>: teplota plazmatu, harmonogram 2034/2039</li>
       <li><a href="https://lasers.llnl.gov">Lawrence Livermore NIF</a>: zapálení 5. 12. 2022</li>
@@ -287,13 +435,15 @@ footer a{color:#b9bacb}
       <li><a href="https://cfs.energy">Commonwealth Fusion Systems</a>: SPARC</li>
       <li><a href="https://www.ipp.cas.cz">Ústav fyziky plazmatu AV ČR</a>: COMPASS-U</li>
     </ol>
-    <p>Vzdělávací stránka, ne oficiální web žádné z uvedených institucí. Údaje z veřejných zdrojů; plány a termíny se mohou měnit.</p>
+    <p>Vzdělávací stránka, ne oficiální web žádné z uvedených institucí. Údaje z veřejných zdrojů; plány a termíny se mohou měnit. Kalkulačka je orientační výpočet.</p>
   </div>
 </footer>
 
 <script>
 const RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
-const fmt = (n, d = 0) => n.toLocaleString('cs-CZ', {minimumFractionDigits: d, maximumFractionDigits: d}).replace(/ /g, ' ');
+const FINE = matchMedia('(pointer: fine)').matches;
+const fmt = (n, d = 0) => n.toLocaleString('cs-CZ', {minimumFractionDigits: d, maximumFractionDigits: d});
+const $ = s => document.querySelector(s);
 
 /* ---------- data ---------- */
 const STATS = [
@@ -302,9 +452,12 @@ const STATS = [
   {v: '69 MJ', t: 'rekordní energie z fúze: JET, Anglie, 2023'},
   {v: '3,15 MJ', t: 'z 2,05 MJ laseru: první zapálení, NIF, 2022'}
 ];
+const WORDS = ['bez CO₂.', 'z mořské vody.', 'bez rizika výbuchu.', 'na miliony let.'];
+const MQ1 = ['☀️ 150 milionů °C', '⚡ 1 g paliva ≈ 14 t uhlí', '🌊 palivo z mořské vody', '🛡️ nemůže vybuchnout', '🌱 nulové CO₂'];
+const MQ2 = ['ITER 🇪🇺', 'SPARC 🇺🇸', 'NIF 🇺🇸', 'WEST 🇫🇷', 'EAST 🇨🇳', 'KSTAR 🇰🇷', 'COMPASS-U 🇨🇿', 'JT-60SA 🇯🇵'];
 const EVENTS = [
   {y: '1991', h: 'JET poprvé spaluje deuterium s tritiem', p: 'Evropský tokamak v Culhamu jako první na světě řízeně uvolní energii z D-T fúze.', done: 1},
-  {y: '2022', h: 'NIF: první zapálení', p: 'Laserová laboratoř v Kalifornii získá z paliva 3,15 MJ, víc než 2,05 MJ, které do terče poslaly lasery.', done: 1},
+  {y: '2022', h: 'NIF: první zapálení 🎉', p: 'Laserová laboratoř v Kalifornii získá z paliva 3,15 MJ, víc než 2,05 MJ, které do terče poslaly lasery.', done: 1},
   {y: '2023', h: 'JET končí rekordem 69 MJ', p: 'Poslední pokus po 40 letech provozu: nejvíc energie z fúze v jednom pulzu.', done: 1},
   {y: '2025', h: 'WEST drží plazma 22 minut', p: 'Francouzský tokamak udrží horké plazma 1 337 sekund. Dlouhý provoz je pro elektrárnu klíčový.', done: 1},
   {y: '2027', h: 'SPARC: první plazma', p: 'Kompaktní tokamak s vysokoteplotními supravodivými magnety od CFS. Cíl: víc energie z plazmatu, než do něj jde (Q > 1).'},
@@ -325,42 +478,61 @@ const SITES = [
   {n: 'JT-60SA', d: 'Naka, Japonsko', lat: 36.5, lon: 140.6}
 ];
 
-/* energie 1 g D-T: 17,6 MeV na reakci, 5 u na reakci; uhlí ~ 25 GJ/t */
-const MeV = 1.602e-13, NA = 6.022e23;
-const J_per_g = NA / 5 * 17.6 * MeV;
-const coalT = J_per_g / 25e9;
-document.getElementById('coal').textContent = '≈ ' + fmt(Math.round(coalT)) + ' t';
-document.getElementById('coalnote').textContent = `Výpočet: 1 g D-T ≈ ${fmt(J_per_g / 1e9)} GJ (17,6 MeV na reakci), černé uhlí ≈ 25 GJ/t.`;
+/* ---------- fyzika: energie 1 g D-T (17,6 MeV na reakci, 5 u na reakci) ---------- */
+const J_PER_G = 6.022e23 / 5 * 17.6 * 1.602e-13; // ≈ 3,39e11 J
+const COAL_J_PER_T = 25e9, ETA = .35, D_G_PER_L = .033;
+function fuel(kwh) {
+  const thermal = kwh * 3.6e6 / ETA;
+  const g = thermal / J_PER_G;
+  return {g, waterL: g * 2 / 5 / D_G_PER_L, coalT: thermal / COAL_J_PER_T};
+}
+// self-check výpočtu: 1 g ≈ 339 GJ, 3 500 kWh ≈ 0,106 g paliva a 1,44 t uhlí
+console.assert(Math.abs(J_PER_G / 1e9 - 339) < 1 && Math.abs(fuel(3500).g - .106) < .002 && Math.abs(fuel(3500).coalT - 1.44) < .01, 'výpočet paliva nesedí');
 
-/* ---------- render seznamů ---------- */
-document.getElementById('stats').innerHTML = STATS.map(s =>
-  `<div class="stat reveal"><b class="num" data-shuffle>${s.v}</b><span>${s.t}</span></div>`).join('');
-document.getElementById('timeline').innerHTML = EVENTS.map(e =>
-  `<div class="ev reveal ${e.done ? 'done' : ''}"><div class="y num">${e.y}</div><div><h3>${e.h}<span class="pill ${e.done ? 'ok' : 'plan'}">${e.done ? '✓ splněno' : 'plán'}</span></h3><p>${e.p}</p></div></div>`).join('');
-document.getElementById('sites').innerHTML = SITES.map((s, i) =>
-  `<li><button type="button" data-i="${i}" aria-pressed="false"><b>${s.n}</b><span>${s.d}</span></button></li>`).join('');
+$('#coal').textContent = '≈ ' + fmt(Math.round(J_PER_G / COAL_J_PER_T)) + ' t';
+$('#coalnote').textContent = `Výpočet: 1 g D-T ≈ ${fmt(J_PER_G / 1e9)} GJ (17,6 MeV na reakci), černé uhlí ≈ 25 GJ/t.`;
+
+/* ---------- render ---------- */
+$('#stats').innerHTML = STATS.map(s => `<div class="stat reveal"><b class="num" data-shuffle>${s.v}</b><span>${s.t}</span></div>`).join('');
+const mq = (id, arr) => { const h = arr.map(x => `<span>${x}</span><span>✦</span>`).join(''); $(id).innerHTML = h + h; };
+mq('#mq1', MQ1); mq('#mq2', MQ2);
+$('#timeline').innerHTML = EVENTS.map(e =>
+  `<div class="ev reveal ${e.done ? 'done' : ''}"><div class="y num">${e.y}</div><div class="box"><h3>${e.h}<span class="pill ${e.done ? 'ok' : 'plan'}">${e.done ? '✓ splněno' : '◌ plán'}</span></h3><p>${e.p}</p></div></div>`).join('');
+$('#sites').innerHTML = SITES.map((s, i) => `<li><button type="button" data-i="${i}" aria-pressed="false"><b>${s.n}</b><span>${s.d}</span></button></li>`).join('');
 
 /* ---------- kawai: blur-in po písmenkách ---------- */
 document.querySelectorAll('.split').forEach(el => {
   el.setAttribute('aria-label', el.textContent.replace(/\s+/g, ' ').trim());
   let i = 0;
-  const wrap = node => {
-    [...node.childNodes].forEach(ch => {
-      if (ch.nodeType === 3) {
-        const frag = document.createDocumentFragment();
-        ch.textContent.split(/(\s+)/).forEach(part => {
-          if (!part) return;
-          if (/^\s+$/.test(part)) { frag.append(part.includes(' ') ? ' ' : ' '); return; }
-          const w = document.createElement('span'); w.className = 'w'; w.setAttribute('aria-hidden', 'true');
-          [...part].forEach(c => { const s = document.createElement('span'); s.className = 'c'; s.style.setProperty('--i', i++); s.textContent = c; w.append(s); });
-          frag.append(w);
-        });
-        ch.replaceWith(frag);
-      } else wrap(ch);
+  const wrap = node => [...node.childNodes].forEach(ch => {
+    if (ch.nodeType !== 3) return wrap(ch);
+    const frag = document.createDocumentFragment();
+    ch.textContent.split(/(\s+)/).forEach(part => {
+      if (!part) return;
+      if (/^\s+$/.test(part)) { frag.append(part.includes(' ') ? ' ' : ' '); return; }
+      const w = document.createElement('span'); w.className = 'w'; w.setAttribute('aria-hidden', 'true');
+      [...part].forEach(c => { const s = document.createElement('span'); s.className = 'c'; s.style.setProperty('--i', i++); s.textContent = c; w.append(s); });
+      frag.append(w);
     });
-  };
+    ch.replaceWith(frag);
+  });
   wrap(el);
 });
+
+/* ---------- kawai: typewriter s měnícími se slovy ---------- */
+(function typer() {
+  const el = $('#typed');
+  if (RM) { el.textContent = WORDS[0]; return; }
+  let w = 0, n = 0, del = false;
+  (function tick() {
+    const word = WORDS[w];
+    n += del ? -1 : 1; el.textContent = word.slice(0, n);
+    let wait = del ? 35 : 70;
+    if (!del && n === word.length) { del = true; wait = 1600; }
+    else if (del && n === 0) { del = false; w = (w + 1) % WORDS.length; wait = 300; }
+    setTimeout(tick, wait);
+  })();
+})();
 
 /* ---------- kawai: shuffle text ---------- */
 const GLYPHS = '0123456789#%@&*+=<>/';
@@ -369,8 +541,7 @@ function shuffle(el) {
   if (RM) return;
   const start = performance.now(), dur = 1100;
   const tick = now => {
-    const p = Math.min(1, (now - start) / dur);
-    const keep = Math.floor(p * final.length);
+    const p = Math.min(1, (now - start) / dur), keep = Math.floor(p * final.length);
     el.textContent = [...final].map((c, k) => k < keep || /[\s.,°]/.test(c) ? c : GLYPHS[Math.random() * GLYPHS.length | 0]).join('');
     if (p < 1) requestAnimationFrame(tick); else el.textContent = final;
   };
@@ -387,49 +558,133 @@ const io = new IntersectionObserver(es => es.forEach(e => {
   io.unobserve(t);
 }), {threshold: .15});
 document.querySelectorAll('.reveal,.split,[data-shuffle]').forEach(el => io.observe(el));
-document.querySelector('[data-auto]').classList.add('go');
+$('[data-auto]').classList.add('go');
 
-/* ---------- 21st: spotlight karty ---------- */
-document.querySelectorAll('.card').forEach(c => c.addEventListener('pointermove', e => {
-  const r = c.getBoundingClientRect();
-  c.style.setProperty('--x', e.clientX - r.left + 'px');
-  c.style.setProperty('--y', e.clientY - r.top + 'px');
-}));
+/* ---------- progress čtení + parallax blobů (jeden scroll handler) ---------- */
+const blobs = [...document.querySelectorAll('.blob')];
+let ticking = false;
+addEventListener('scroll', () => {
+  if (ticking) return; ticking = true;
+  requestAnimationFrame(() => {
+    const max = document.documentElement.scrollHeight - innerHeight;
+    $('#progress').style.transform = `scaleX(${max > 0 ? scrollY / max : 0})`;
+    if (!RM) blobs.forEach(b => { const r = b.parentElement.getBoundingClientRect(); b.style.transform = `translateY(${r.top * +b.dataset.speed}px)`; });
+    ticking = false;
+  });
+}, {passive: true});
+
+/* ---------- světlo za kurzorem, magnetická tlačítka, 3D tilt + spotlight ---------- */
+if (FINE && !RM) {
+  const glow = $('#glow');
+  addEventListener('pointermove', e => { glow.style.transform = `translate(${e.clientX}px,${e.clientY}px)`; });
+  document.querySelectorAll('.mag').forEach(b => {
+    b.addEventListener('pointermove', e => {
+      const r = b.getBoundingClientRect();
+      b.style.transform = `translate(${(e.clientX - r.left - r.width / 2) * .3}px,${(e.clientY - r.top - r.height / 2) * .4}px)`;
+    });
+    b.addEventListener('pointerleave', () => { b.style.transform = ''; });
+  });
+  document.querySelectorAll('.tilt').forEach(c => {
+    c.addEventListener('pointermove', e => {
+      const r = c.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top;
+      c.style.setProperty('--x', x + 'px'); c.style.setProperty('--y', y + 'px');
+      c.style.transform = `rotateX(${(y / r.height - .5) * -10}deg) rotateY(${(x / r.width - .5) * 12}deg) translateY(-4px)`;
+    });
+    c.addEventListener('pointerleave', () => { c.style.transform = ''; });
+  });
+}
+
+/* ---------- konfety ---------- */
+function confetti(x = innerWidth / 2, y = innerHeight / 2) {
+  if (RM) return;
+  const c = $('#confetti'), ctx = c.getContext('2d');
+  c.width = innerWidth; c.height = innerHeight;
+  const cols = ['#ffd23f', '#ff5a36', '#ff4fa3', '#7b3cff', '#19d3c5'];
+  const P = Array.from({length: 160}, () => ({x, y, vx: (Math.random() - .5) * 16, vy: -Math.random() * 16 - 4, r: Math.random() * 6.3, vr: (Math.random() - .5) * .4, s: 6 + Math.random() * 6, c: cols[Math.random() * 5 | 0]}));
+  (function f() {
+    ctx.clearRect(0, 0, c.width, c.height);
+    let alive = 0;
+    for (const p of P) {
+      p.vy += .45; p.vx *= .99; p.x += p.vx; p.y += p.vy; p.r += p.vr;
+      if (p.y < c.height + 20) alive++;
+      ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.r); ctx.fillStyle = p.c; ctx.fillRect(-p.s / 2, -p.s / 4, p.s, p.s / 2); ctx.restore();
+    }
+    if (alive) requestAnimationFrame(f); else ctx.clearRect(0, 0, c.width, c.height);
+  })();
+}
+document.querySelectorAll('.hero .btn.primary').forEach(b => b.addEventListener('click', e => confetti(e.clientX, e.clientY)));
+$('#share').addEventListener('click', async e => {
+  confetti(e.clientX, e.clientY);
+  const url = location.href.split('#')[0];
+  try {
+    if (navigator.share) { await navigator.share({title: document.title, url}); $('#shared').textContent = '🎉 Díky za sdílení!'; }
+    else { await navigator.clipboard.writeText(url); $('#shared').textContent = '✓ Odkaz zkopírován, pošli ho dál!'; }
+  } catch { $('#shared').textContent = url; }
+});
+
+/* ---------- kalkulačka ---------- */
+(function calc() {
+  const inp = $('#kwhIn'), presets = document.querySelectorAll('.presets button');
+  let shown = {g: 0, waterL: 0, coalT: 0}, anim = 0, lastStones = -1;
+  const paint = v => {
+    $('#gOut').textContent = fmt(v.g, v.g < 1 ? 2 : 1) + ' g';
+    $('#waterOut').textContent = fmt(v.waterL, 1) + ' l';
+    $('#coalOut').textContent = fmt(v.coalT, 1) + ' t';
+  };
+  function update() {
+    const kwh = +inp.value, target = fuel(kwh);
+    $('#kwhOut').textContent = fmt(kwh);
+    presets.forEach(b => b.setAttribute('aria-pressed', +b.dataset.k === kwh));
+    const stones = Math.max(1, Math.round(target.coalT * 10));
+    if (stones !== lastStones) { $('#pile').innerHTML = '<i>🪨</i>'.repeat(stones); lastStones = stones; }
+    $('#pileLabel').textContent = `Uhlí: ${fmt(stones)} × 🪨 po 100 kg. Fúzní palivo: zrnko menší než čočka.`;
+    cancelAnimationFrame(anim);
+    if (RM) { paint(shown = target); return; }
+    const from = {...shown}, t0 = performance.now();
+    (function step(now) {
+      const p = Math.min(1, (now - t0) / 500), e = 1 - (1 - p) ** 3;
+      shown = {g: from.g + (target.g - from.g) * e, waterL: from.waterL + (target.waterL - from.waterL) * e, coalT: from.coalT + (target.coalT - from.coalT) * e};
+      paint(shown);
+      if (p < 1) anim = requestAnimationFrame(step);
+    })(t0);
+  }
+  inp.addEventListener('input', update);
+  presets.forEach(b => b.addEventListener('click', () => { inp.value = b.dataset.k; update(); }));
+  update();
+})();
 
 /* pomocník: canvas s ohledem na DPR + běží jen když je vidět */
-function loop(canvas, draw, scale = 1) {
+function loop(canvas, draw) {
   const ctx = canvas.getContext('2d');
   let w = 0, h = 0, vis = false, raf = 0;
   const fit = () => {
-    const d = Math.min(devicePixelRatio || 1, 2) * scale;
+    const d = Math.min(devicePixelRatio || 1, 2);
     w = canvas.clientWidth; h = canvas.clientHeight;
     canvas.width = w * d; canvas.height = h * d; ctx.setTransform(d, 0, 0, d, 0, 0);
     if (RM || !vis) draw(ctx, w, h, 0);
   };
   const frame = t => { draw(ctx, w, h, t); if (vis && !RM) raf = requestAnimationFrame(frame); };
   new ResizeObserver(fit).observe(canvas);
-  new IntersectionObserver(([e]) => {
-    vis = e.isIntersecting; cancelAnimationFrame(raf);
-    if (vis && !RM) raf = requestAnimationFrame(frame);
-  }).observe(canvas);
+  new IntersectionObserver(([e]) => { vis = e.isIntersecting; cancelAnimationFrame(raf); if (vis && !RM) raf = requestAnimationFrame(frame); }).observe(canvas);
   return {redraw: () => draw(ctx, w, h, performance.now())};
 }
 
 /* ---------- 21st: shaderové plazma v hero ---------- */
 (function plasma() {
-  const c = document.getElementById('plasma');
+  const c = $('#plasma');
   const gl = c.getContext('webgl', {antialias: false, alpha: false});
   if (!gl) return; // zůstane CSS gradient
   const vs = 'attribute vec2 p;void main(){gl_Position=vec4(p,0.,1.);}';
   const fs = `precision mediump float;uniform vec2 r;uniform float t;uniform vec2 m;
   void main(){vec2 uv=(gl_FragCoord.xy-.5*r)/r.y;vec2 p=uv*3.;
   for(int i=1;i<7;i++){float f=float(i);
-    p+=vec2(.6/f*sin(f*p.y+t*.25+.3*f)+m.x*.25,.5/f*cos(f*p.x+t*.2+.5*f)+m.y*.25);}
-  float v=.5+.5*sin(p.x+p.y);
-  vec3 c=mix(vec3(.03,.02,.07),vec3(.5,.24,.95),smoothstep(.25,1.,v));
-  c=mix(c,vec3(1.,.45,.2),smoothstep(.8,1.,v)*.7);
-  c*=smoothstep(1.4,.15,length(uv*vec2(.75,1.15)));
-  gl_FragColor=vec4(c*.8,1.);}`;
+    p+=vec2(.6/f*sin(f*p.y+t*.25+.3*f)+m.x*.35,.5/f*cos(f*p.x+t*.2+.5*f)+m.y*.35);}
+  float v=.5+.5*sin(p.x+p.y);float w=.5+.5*sin(p.x*1.3-p.y*.7+t*.15);
+  vec3 c=mix(vec3(.08,.03,.2),vec3(.48,.24,1.),smoothstep(.2,.9,v));
+  c=mix(c,vec3(1.,.31,.64),smoothstep(.55,1.,w)*.55);
+  c=mix(c,vec3(1.,.55,.21),smoothstep(.82,1.,v)*.8);
+  c*=smoothstep(1.6,.2,length(uv*vec2(.7,1.1)));
+  gl_FragColor=vec4(c*.9,1.);}`;
   const sh = (type, src) => { const s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s); return s; };
   const pr = gl.createProgram();
   gl.attachShader(pr, sh(gl.VERTEX_SHADER, vs)); gl.attachShader(pr, sh(gl.FRAGMENT_SHADER, fs));
@@ -445,7 +700,7 @@ function loop(canvas, draw, scale = 1) {
   addEventListener('pointermove', e => { mouse.tx = e.clientX / innerWidth - .5; mouse.ty = .5 - e.clientY / innerHeight; });
   let vis = true;
   new IntersectionObserver(([e]) => { vis = e.isIntersecting; if (vis && !RM) requestAnimationFrame(f); }).observe(c);
-  const fit = () => { const s = .6; c.width = c.clientWidth * s; c.height = c.clientHeight * s; gl.viewport(0, 0, c.width, c.height); };
+  const fit = () => { c.width = c.clientWidth * .6; c.height = c.clientHeight * .6; gl.viewport(0, 0, c.width, c.height); };
   new ResizeObserver(() => { fit(); f(performance.now()); }).observe(c);
   function f(now) {
     mouse.x += (mouse.tx - mouse.x) * .04; mouse.y += (mouse.ty - mouse.y) * .04;
@@ -456,13 +711,31 @@ function loop(canvas, draw, scale = 1) {
   fit(); requestAnimationFrame(f);
 })();
 
-/* ---------- originkit Accretion Disc → tokamak z částic ---------- */
+/* ---------- originkit Accretion Disc → tokamak, řízený scrollem (scrollytelling) ---------- */
+let heat = 0; // 0–3 podle aktivního kroku
+(function steps() {
+  const lis = [...document.querySelectorAll('#steps li')];
+  const set = i => { heat = i; lis.forEach((l, k) => l.classList.toggle('active', k === i)); $('#stagelabel').textContent = `krok ${i + 1} ze 4`; };
+  const sio = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) set(lis.indexOf(e.target)); }), {rootMargin: '-45% 0px -45% 0px'});
+  lis.forEach(l => sio.observe(l));
+  set(0);
+})();
+
 (function torus() {
   const N = 1800, R = 1, r = .36;
+  // barvy jádra / středu / okraje podle kroku: studená fialová → rozžhavená žlutobílá
+  const PAL = [
+    [[200, 170, 255], [123, 60, 255], [25, 211, 197]],
+    [[255, 170, 220], [255, 79, 163], [123, 60, 255]],
+    [[255, 220, 170], [255, 90, 54], [255, 79, 163]],
+    [[255, 250, 210], [255, 210, 63], [255, 90, 54]]
+  ];
   const P = Array.from({length: N}, () => ({u: Math.random() * 6.283, v: Math.random() * 6.283, rr: r * Math.sqrt(Math.random()), s: .6 + Math.random() * .8}));
-  let last = 0;
-  loop(document.getElementById('torus'), (ctx, w, h, t) => {
+  let last = 0, hs = 0;
+  loop($('#torus'), (ctx, w, h, t) => {
     const dt = last ? Math.min(50, t - last) : 16; last = t;
+    hs += (heat - hs) * (RM ? 1 : .05);
+    const pal = PAL[Math.round(hs)], speed = .5 + hs * .5;
     ctx.clearRect(0, 0, w, h);
     const S = Math.min(w, h) * .36, cx = w / 2, cy = h / 2, tilt = .55, spin = t * .00012;
     const ct = Math.cos(tilt), st = Math.sin(tilt);
@@ -471,8 +744,7 @@ function loop(canvas, draw, scale = 1) {
       const y2 = y * ct - zr * st, z2 = y * st + zr * ct, k = 3.2 / (3.2 + z2);
       return [cx + xr * S * k, cy + y2 * S * k, z2, k];
     };
-    // magnetické cívky (poloidální prstence)
-    ctx.lineWidth = 1;
+    ctx.lineWidth = 1.2;
     for (let i = 0; i < 12; i++) {
       const u = i / 12 * 6.283;
       ctx.beginPath();
@@ -481,24 +753,27 @@ function loop(canvas, draw, scale = 1) {
         const [x, y] = proj((R + rc * Math.cos(v)) * Math.cos(u), rc * Math.sin(v) * 1.1, (R + rc * Math.cos(v)) * Math.sin(u));
         j ? ctx.lineTo(x, y) : ctx.moveTo(x, y);
       }
-      ctx.strokeStyle = 'rgba(166,107,255,.13)'; ctx.stroke();
+      ctx.strokeStyle = heat >= 1 ? 'rgba(25,211,197,.35)' : 'rgba(200,180,255,.15)'; ctx.stroke();
     }
-    // záře jádra plazmatu: široké průhledné tahy po středové kružnici
     ctx.globalCompositeOperation = 'lighter';
     for (const [lw, a] of [[S * .34, .05], [S * .18, .07], [S * .06, .12]]) {
       ctx.beginPath();
       for (let j = 0; j <= 80; j++) { const u = j / 80 * 6.283; const [x, y] = proj(R * Math.cos(u), 0, R * Math.sin(u)); j ? ctx.lineTo(x, y) : ctx.moveTo(x, y); }
-      ctx.lineWidth = lw; ctx.strokeStyle = `rgba(255,120,70,${a})`; ctx.stroke();
+      ctx.lineWidth = lw; ctx.strokeStyle = `rgba(${pal[1]},${a * (1 + hs * .4)})`; ctx.stroke();
     }
-    // částice plazmatu po šroubovicích
-    ctx.globalCompositeOperation = 'lighter';
     for (const p of P) {
-      if (!RM) { p.u += .0011 * dt * p.s; p.v += .0042 * dt * p.s; }
+      if (!RM) { p.u += .0011 * dt * p.s * speed; p.v += .0042 * dt * p.s * speed; }
       const [x, y, z, k] = proj((R + p.rr * Math.cos(p.v)) * Math.cos(p.u), p.rr * Math.sin(p.v), (R + p.rr * Math.cos(p.v)) * Math.sin(p.u));
       const core = 1 - p.rr / r;
-      ctx.fillStyle = core > .55 ? `rgba(255,200,160,${.55 * k})` : core > .25 ? `rgba(255,122,61,${.45 * k})` : `rgba(166,107,255,${.4 * k})`;
+      ctx.fillStyle = `rgba(${core > .55 ? pal[0] : core > .25 ? pal[1] : pal[2]},${(core > .55 ? .6 : .45) * k})`;
       const sz = (1.3 + core * 2) * k * (z < 0 ? 1.15 : .9);
       ctx.fillRect(x - sz / 2, y - sz / 2, sz, sz);
+    }
+    // krok 3: neutrony vylétají ven
+    if (heat >= 2 && !RM) for (let i = 0; i < 14; i++) {
+      const a = (t * .0004 + i * .449) % 1, ang = i * 2.4;
+      const [x, y] = proj(Math.cos(ang) * (R + a * .9), Math.sin(i) * .1, Math.sin(ang) * (R + a * .9));
+      ctx.fillStyle = `rgba(25,211,197,${1 - a})`; ctx.beginPath(); ctx.arc(x, y, 2.5, 0, 7); ctx.fill();
     }
     ctx.globalCompositeOperation = 'source-over';
   });
@@ -506,7 +781,7 @@ function loop(canvas, draw, scale = 1) {
 
 /* ---------- originkit Globe ---------- */
 (function globe() {
-  const canvas = document.getElementById('globe');
+  const canvas = $('#globe');
   const dots = [];
   for (let la = -84; la <= 84; la += 6) {
     const n = Math.max(6, Math.round(60 * Math.cos(la * Math.PI / 180)));
@@ -518,7 +793,7 @@ function loop(canvas, draw, scale = 1) {
   const g = loop(canvas, (ctx, w, h, t) => {
     tilt += (tiltT - tilt) * (RM ? 1 : .08);
     if (target !== null) {
-      let d = ((target - rot + Math.PI) % (2 * Math.PI) + 2 * Math.PI) % (2 * Math.PI) - Math.PI;
+      const d = ((target - rot + Math.PI) % (2 * Math.PI) + 2 * Math.PI) % (2 * Math.PI) - Math.PI;
       rot += d * .08; if (Math.abs(d) < .002) target = null;
     } else if (!drag && !RM && t > idle) rot -= .0022;
     ctx.clearRect(0, 0, w, h);
@@ -528,30 +803,30 @@ function loop(canvas, draw, scale = 1) {
       const y2 = y * Math.cos(tilt) - z * Math.sin(tilt), z2 = y * Math.sin(tilt) + z * Math.cos(tilt);
       return [cx + x * R, cy - y2 * R, z2];
     };
-    const gr = ctx.createRadialGradient(cx - R * .3, cy - R * .4, R * .1, cx, cy, R * 1.05);
-    gr.addColorStop(0, '#1c1433'); gr.addColorStop(1, 'rgba(13,13,22,0)');
-    ctx.fillStyle = gr; ctx.beginPath(); ctx.arc(cx, cy, R * 1.05, 0, 7); ctx.fill();
+    const gr = ctx.createRadialGradient(cx - R * .3, cy - R * .4, R * .1, cx, cy, R * 1.08);
+    gr.addColorStop(0, 'rgba(123,60,255,.55)'); gr.addColorStop(.7, 'rgba(255,79,163,.12)'); gr.addColorStop(1, 'rgba(20,12,53,0)');
+    ctx.fillStyle = gr; ctx.beginPath(); ctx.arc(cx, cy, R * 1.08, 0, 7); ctx.fill();
     for (const [la, lo] of dots) {
       const [x, y, z] = pr(la, lo);
-      ctx.fillStyle = z > 0 ? `rgba(200,190,255,${.15 + z * .45})` : 'rgba(200,190,255,.05)';
-      const s = z > 0 ? 1.6 : 1; ctx.fillRect(x - s / 2, y - s / 2, s, s);
+      ctx.fillStyle = z > 0 ? `rgba(25,211,197,${.2 + z * .6})` : 'rgba(200,190,255,.06)';
+      const s = z > 0 ? 1.8 : 1; ctx.fillRect(x - s / 2, y - s / 2, s, s);
     }
-    ctx.font = '600 13px General Sans, system-ui'; ctx.textBaseline = 'middle';
+    ctx.font = '600 14px General Sans, system-ui'; ctx.textBaseline = 'middle';
     SITES.forEach((s, i) => {
       const [x, y, z] = pr(rad(s.lat), rad(s.lon));
       if (z < -.05) return;
       const on = i === sel, pulse = RM ? 0 : (t / 900 + i * .3) % 1;
-      ctx.strokeStyle = `rgba(255,122,61,${(1 - pulse) * .8})`;
-      ctx.beginPath(); ctx.arc(x, y, 4 + pulse * 14, 0, 7); ctx.stroke();
-      ctx.fillStyle = on ? '#fff' : '#ff7a3d'; ctx.beginPath(); ctx.arc(x, y, on ? 5 : 3.5, 0, 7); ctx.fill();
-      if (on) { ctx.fillStyle = on ? '#fff' : 'rgba(238,238,244,.7)'; ctx.fillText(s.n, x + 10, y); }
+      ctx.strokeStyle = `rgba(255,210,63,${(1 - pulse) * .9})`; ctx.lineWidth = 1.5;
+      ctx.beginPath(); ctx.arc(x, y, 4 + pulse * 16, 0, 7); ctx.stroke();
+      ctx.fillStyle = on ? '#fff' : '#ffd23f'; ctx.beginPath(); ctx.arc(x, y, on ? 6 : 4, 0, 7); ctx.fill();
+      if (on) { ctx.fillStyle = '#fff'; ctx.fillText(s.n, x + 12, y); }
     });
   });
   canvas.addEventListener('pointerdown', e => { drag = {x: e.clientX, r: rot}; target = null; canvas.setPointerCapture(e.pointerId); });
   canvas.addEventListener('pointermove', e => { if (drag) { rot = drag.r + (e.clientX - drag.x) * .008; if (RM) g.redraw(); } });
   const end = () => { drag = null; idle = performance.now() + 2500; };
   canvas.addEventListener('pointerup', end); canvas.addEventListener('pointercancel', end);
-  document.getElementById('sites').addEventListener('click', e => {
+  $('#sites').addEventListener('click', e => {
     const b = e.target.closest('button'); if (!b) return;
     sel = +b.dataset.i;
     document.querySelectorAll('#sites button').forEach(x => x.setAttribute('aria-pressed', x === b));
