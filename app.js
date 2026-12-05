@@ -96,13 +96,15 @@ document.querySelectorAll('.split').forEach(el => {
 
 /* ---------- kawai: shuffle text ---------- */
 const GLYPHS = '0123456789#%@&*+=<>/';
+let ringPower = .2; // 0–1, nastavuje kalkulačka
 function shuffle(el) {
   const final = el.dataset.final ?? (el.dataset.final = el.textContent);
   if (RM) return;
   const start = performance.now(), dur = 1100;
   const tick = now => {
     const p = Math.min(1, (now - start) / dur), keep = Math.floor(p * final.length);
-    el.textContent = [...final].map((c, k) => k < keep || /[\s.,°]/.test(c) ? c : GLYPHS[Math.random() * GLYPHS.length | 0]).join('');
+    const G = el.closest('.stats') ? '01' : GLYPHS; // kawai Binary Decode u statistik
+    el.textContent = [...final].map((c, k) => k < keep || /[\s.,°]/.test(c) ? c : G[Math.random() * G.length | 0]).join('');
     if (p < 1) requestAnimationFrame(tick); else el.textContent = final;
   };
   requestAnimationFrame(tick);
@@ -123,12 +125,14 @@ $('[data-auto]').classList.add('go');
 /* ---------- progress čtení + parallax blobů (jeden scroll handler) ---------- */
 const blobs = [...document.querySelectorAll('.blob')];
 let ticking = false;
+const onScroll = [];
 addEventListener('scroll', () => {
   if (ticking) return; ticking = true;
   requestAnimationFrame(() => {
     const max = document.documentElement.scrollHeight - innerHeight;
     $('#progress').style.transform = `scaleX(${max > 0 ? scrollY / max : 0})`;
     if (!RM) blobs.forEach(b => { const r = b.parentElement.getBoundingClientRect(); b.style.transform = `translateY(${r.top * +b.dataset.speed}px)`; });
+    onScroll.forEach(f => f());
     ticking = false;
   });
 }, {passive: true});
@@ -154,27 +158,61 @@ if (FINE && !RM) {
   });
 }
 
-/* ---------- konfety ---------- */
-function confetti(x = innerWidth / 2, y = innerHeight / 2) {
-  if (RM) return;
-  const c = $('#confetti'), ctx = c.getContext('2d');
-  c.width = innerWidth; c.height = innerHeight;
-  const cols = ['#ffd23f', '#ff5a36', '#ff4fa3', '#7b3cff', '#19d3c5'];
-  const P = Array.from({length: 160}, () => ({x, y, vx: (Math.random() - .5) * 16, vy: -Math.random() * 16 - 4, r: Math.random() * 6.3, vr: (Math.random() - .5) * .4, s: 6 + Math.random() * 6, c: cols[Math.random() * 5 | 0]}));
-  (function f() {
-    ctx.clearRect(0, 0, c.width, c.height);
-    let alive = 0;
-    for (const p of P) {
-      p.vy += .45; p.vx *= .99; p.x += p.vx; p.y += p.vy; p.r += p.vr;
-      if (p.y < c.height + 20) alive++;
-      ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.r); ctx.fillStyle = p.c; ctx.fillRect(-p.s / 2, -p.s / 4, p.s, p.s / 2); ctx.restore();
-    }
-    if (alive) requestAnimationFrame(f); else ctx.clearRect(0, 0, c.width, c.height);
-  })();
+/* ---------- částice: konfety, ohňostroj (originkit fireworks), jiskry (originkit clickeffects), oheň za kurzorem (21st fire-trail) ---------- */
+const FX = [];
+let fxRun = false;
+const COLS = ['#ffd23f', '#ff5a36', '#ff4fa3', '#7b3cff', '#19d3c5'];
+function fxLoop() {
+  const c = $('#confetti'); if (!c.getContext) return;
+  const ctx = c.getContext('2d');
+  if (c.width !== innerWidth || c.height !== innerHeight) { c.width = innerWidth; c.height = innerHeight; }
+  ctx.clearRect(0, 0, c.width, c.height);
+  for (let i = FX.length - 1; i >= 0; i--) {
+    const p = FX[i];
+    p.vy += p.g; p.vx *= p.drag; p.vy *= p.drag; p.x += p.vx; p.y += p.vy; p.life -= p.decay; p.r += p.vr;
+    if (p.life <= 0 || p.y > c.height + 30) { FX.splice(i, 1); continue; }
+    ctx.globalAlpha = Math.min(1, p.life);
+    ctx.fillStyle = p.c;
+    if (p.kind === 'conf') { ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.r); ctx.fillRect(-p.s / 2, -p.s / 4, p.s, p.s / 2); ctx.restore(); }
+    else { ctx.beginPath(); ctx.arc(p.x, p.y, p.s * p.life, 0, 7); ctx.fill(); }
+  }
+  ctx.globalAlpha = 1;
+  if (FX.length) requestAnimationFrame(fxLoop); else fxRun = false;
 }
+function emit(list) {
+  if (RM) return;
+  FX.push(...list);
+  if (FX.length > 900) FX.splice(0, FX.length - 900); // strop kvůli výkonu
+  if (!fxRun) { fxRun = true; requestAnimationFrame(fxLoop); }
+}
+const part = (o) => ({vx: 0, vy: 0, g: 0, drag: 1, life: 1, decay: .02, r: 0, vr: 0, s: 3, kind: 'dot', c: COLS[Math.random() * 5 | 0], ...o});
+function confetti(x = innerWidth / 2, y = innerHeight / 2) {
+  emit(Array.from({length: 150}, () => part({x, y, kind: 'conf', vx: (Math.random() - .5) * 16, vy: -Math.random() * 16 - 4, g: .45, drag: .99, decay: .006, r: Math.random() * 6.3, vr: (Math.random() - .5) * .4, s: 6 + Math.random() * 6})));
+}
+function burst(x, y, n = 14, speed = 5, cols = COLS) {
+  emit(Array.from({length: n}, (_, i) => { const a = i / n * 6.283 + Math.random() * .3, v = speed * (.6 + Math.random() * .6); return part({x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, drag: .92, decay: .035, s: 2.6, c: cols[i % cols.length]}); }));
+}
+function fireworks() {
+  for (let k = 0; k < 5; k++) setTimeout(() => {
+    const x = innerWidth * (.2 + Math.random() * .6), y = innerHeight * (.15 + Math.random() * .35), col = [COLS[k % 5], '#fff'];
+    emit(Array.from({length: 70}, (_, i) => { const a = i / 70 * 6.283, v = 3 + Math.random() * 4; return part({x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, g: .06, drag: .975, decay: .012, s: 2.4, c: col[i % 2]}); }));
+  }, k * 260);
+}
+// jiskry při každém kliknutí kamkoli
+addEventListener('pointerdown', e => { if (e.pointerType !== 'touch' || e.isPrimary) burst(e.clientX, e.clientY, 12, 4.5); }, {passive: true});
+// žhavé jiskry za kurzorem v hero sekci úvodu
+(function fireTrail() {
+  const hero = document.querySelector('.hero');
+  if (!hero || !FINE || RM) return;
+  let last = 0;
+  hero.addEventListener('pointermove', e => {
+    const now = performance.now(); if (now - last < 16) return; last = now;
+    emit([0, 1].map(() => part({x: e.clientX + (Math.random() - .5) * 8, y: e.clientY + (Math.random() - .5) * 8, vx: (Math.random() - .5) * 1.2, vy: -1 - Math.random() * 1.8, drag: .985, decay: .025, s: 2 + Math.random() * 3, c: Math.random() < .5 ? '#ffd23f' : '#ff7a3d'})));
+  });
+})();
 document.querySelectorAll('.hero .btn.primary').forEach(b => b.addEventListener('click', e => confetti(e.clientX, e.clientY)));
 $('#share').addEventListener('click', async e => {
-  confetti(e.clientX, e.clientY);
+  fireworks(); confetti(e.clientX, e.clientY);
   const url = location.href.split('#')[0];
   try {
     if (navigator.share) { await navigator.share({title: document.title, url}); $('#shared').textContent = '🎉 Díky za sdílení!'; }
@@ -182,12 +220,26 @@ $('#share').addEventListener('click', async e => {
   } catch { $('#shared').textContent = url; }
 });
 
+/* ---------- vlna po kliknutí na tlačítko (21st waterripple) ---------- */
+document.addEventListener('pointerdown', e => {
+  const b = e.target.closest('.btn'); if (!b || RM) return;
+  const r = b.getBoundingClientRect(), d = Math.max(r.width, r.height), s = document.createElement('span');
+  s.className = 'rip'; s.style.cssText = `width:${d}px;height:${d}px;left:${e.clientX - r.left - d / 2}px;top:${e.clientY - r.top - d / 2}px`;
+  b.append(s); setTimeout(() => s.remove(), 700);
+});
+
 /* ---------- kalkulačka ---------- */
 (function calc() {
+  if (!document.getElementById('kwhIn')) return; // jinde by prázdný prvek dal NaN do ringPower
   const inp = $('#kwhIn'), presets = document.querySelectorAll('.presets button');
   let shown = {g: 0, waterL: 0, coalT: 0}, anim = 0, lastStones = -1;
+  const gOut = $('#gOut');
+  let slotT = 0;
+  const slot = txt => { // kawai Slot Drop: číslice spadnou jako na automatu
+    gOut.setAttribute('aria-label', txt);
+    gOut.innerHTML = [...txt].map((c, i) => `<span class="slot" style="--i:${i}" aria-hidden="true">${c === ' ' ? '&nbsp;' : c}</span>`).join('');
+  };
   const paint = v => {
-    $('#gOut').textContent = fmt(v.g, v.g < 1 ? 2 : 1) + ' g';
     $('#waterOut').textContent = fmt(v.waterL, 1) + ' l';
     $('#coalOut').textContent = fmt(v.coalT, 1) + ' t';
   };
@@ -198,6 +250,8 @@ $('#share').addEventListener('click', async e => {
     const stones = Math.max(1, Math.round(target.coalT * 10));
     if (stones !== lastStones) { $('#pile').innerHTML = '<i>🪨</i>'.repeat(stones); lastStones = stones; }
     $('#pileLabel').textContent = `Uhlí: ${fmt(stones)} × 🪨 po 100 kg. Fúzní palivo: zrnko menší než čočka.`;
+    ringPower = Math.min(1, kwh / 20000);
+    clearTimeout(slotT); slotT = setTimeout(() => slot(fmt(target.g, target.g < 1 ? 2 : 1) + ' g'), RM ? 0 : 140);
     cancelAnimationFrame(anim);
     if (RM) { paint(shown = target); return; }
     const from = {...shown}, t0 = performance.now();
@@ -283,7 +337,7 @@ let heat = 0; // 0–3 podle aktivního kroku
 
 (function torus() {
   if (!$('#torus').getContext) return;
-  const N = 1800, R = 1, r = .36;
+  const N = innerWidth < 860 ? 900 : 1800, R = 1, r = .36;
   // barvy jádra / středu / okraje podle kroku: studená fialová → rozžhavená žlutobílá
   const PAL = [
     [[200, 170, 255], [123, 60, 255], [25, 211, 197]],
@@ -381,7 +435,10 @@ let heat = 0; // 0–3 podle aktivního kroku
       ctx.strokeStyle = `rgba(255,210,63,${(1 - pulse) * .9})`; ctx.lineWidth = 1.5;
       ctx.beginPath(); ctx.arc(x, y, 4 + pulse * 16, 0, 7); ctx.stroke();
       ctx.fillStyle = on ? '#fff' : '#ffd23f'; ctx.beginPath(); ctx.arc(x, y, on ? 6 : 4, 0, 7); ctx.fill();
-      if (on) { ctx.fillStyle = '#fff'; ctx.fillText(s.n, x + 12, y); }
+      if (on) {
+        ctx.fillStyle = '#fff'; ctx.fillText(s.n, x + 12, y);
+        for (let k = 0; k < 3; k++) { const ph = RM ? k / 3 : (t / 1400 + k / 3) % 1; ctx.strokeStyle = `rgba(25,211,197,${(1 - ph) * .8})`; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(x, y, 6 + ph * 40, 0, 7); ctx.stroke(); }
+      }
     });
   });
   canvas.addEventListener('pointerdown', e => { drag = {x: e.clientX, r: rot}; target = null; canvas.setPointerCapture(e.pointerId); });
@@ -416,3 +473,155 @@ addEventListener('keydown', e => {
 const quiet = vt => vt && [vt.ready, vt.finished, vt.updateCallbackDone].forEach(p => p && p.catch(() => {}));
 addEventListener('pageswap', e => quiet(e.viewTransition));
 addEventListener('pagereveal', e => quiet(e.viewTransition));
+
+
+/* ================= vylepšení „poslední dílo“ ================= */
+
+/* ---------- intro preloader (21st arc-preloader): jen při první návštěvě v relaci ---------- */
+(function intro() {
+  const el = document.getElementById('intro');
+  if (!el || !document.documentElement.classList.contains('intro')) { el && el.remove(); return; }
+  const n = document.getElementById('introN'), t0 = performance.now(), dur = 1100;
+  let done = false;
+  const finish = () => {
+    if (done) return; done = true;
+    try { sessionStorage.setItem('introSeen', '1'); } catch (e) {}
+    n.textContent = '100';
+    el.classList.add('out');
+    setTimeout(() => { el.remove(); document.documentElement.classList.remove('intro'); }, 700);
+  };
+  (function tick(now) { if (done) return; const p = Math.min(1, (now - t0) / dur); n.textContent = Math.round((1 - (1 - p) ** 2) * 100); p < 1 ? requestAnimationFrame(tick) : finish(); })(t0);
+  el.addEventListener('click', finish);
+  addEventListener('keydown', finish, {once: true});
+})();
+
+/* ---------- marquee reaguje na rychlost scrollu (21st scroll-velocity-text) ---------- */
+(function velocity() {
+  const tracks = [...document.querySelectorAll('.marquee.velo .track')];
+  if (!tracks.length || RM) return;
+  const st = tracks.map((t, i) => ({t, x: 0, dir: i % 2 ? 1 : -1}));
+  let lastY = scrollY, v = 0;
+  tracks.forEach(t => { t.style.animation = 'none'; });
+  (function f() {
+    const dy = scrollY - lastY; lastY = scrollY;
+    v += (Math.max(-60, Math.min(60, dy)) - v) * .1;
+    for (const o of st) {
+      const half = o.t.scrollWidth / 2;
+      o.x += o.dir * (1.1 + Math.abs(v) * .5);
+      if (o.x < -half) o.x += half; if (o.x > 0) o.x -= half;
+      o.t.style.transform = `translateX(${o.x}px) skewX(${v * -.35}deg)`;
+    }
+    requestAnimationFrame(f);
+  })();
+})();
+
+/* ---------- Proč: nadpis se při scrollu plní barvou (21st scroll-fill-headline) ---------- */
+(function fill() {
+  const el = document.querySelector('.fill'); if (!el) return;
+  const f = () => { const r = el.getBoundingClientRect(), p = Math.max(0, Math.min(1, (innerHeight * .9 - r.top) / (innerHeight * .55))); el.style.setProperty('--p', (RM ? 100 : p * 100) + '%'); };
+  onScroll.push(f); f();
+})();
+
+/* ---------- Závod: osa se kreslí se scrollem (21st svg-follow-scroll) ---------- */
+(function draw() {
+  const el = document.getElementById('timeline'); if (!el || RM) return;
+  const f = () => { const r = el.getBoundingClientRect(); el.style.setProperty('--draw', Math.max(0, Math.min(1, (innerHeight * .75 - r.top) / r.height)).toFixed(3)); };
+  onScroll.push(f); f();
+})();
+
+/* ---------- patička: wordmark se rozsvítí pod myší ---------- */
+document.querySelectorAll('.wordmark').forEach(w => w.parentElement.addEventListener('pointermove', e => {
+  const r = w.getBoundingClientRect();
+  w.style.setProperty('--x', e.clientX - r.left + 'px'); w.style.setProperty('--y', e.clientY - r.top + 'px');
+}));
+
+/* ---------- Proč: živé Slunce s erupcemi (originkit solar-flare) ---------- */
+(function sun() {
+  const c = document.getElementById('sun'); if (!c || !c.getContext) return;
+  const cells = Array.from({length: 220}, () => ({la: Math.asin(Math.random() * 2 - 1), lo: Math.random() * 6.283, s: .03 + Math.random() * .05, k: Math.random()}));
+  const flares = Array.from({length: 6}, (_, i) => ({a: i * 1.05 + Math.random(), w: .12 + Math.random() * .12, h: 1.25 + Math.random() * .35, sp: .3 + Math.random() * .6}));
+  loop(c, (ctx, w, h, t) => {
+    const R = Math.min(w, h) * .29, cx = w / 2, cy = h / 2, rot = t * .00004;
+    ctx.clearRect(0, 0, w, h);
+    let g = ctx.createRadialGradient(cx, cy, R * .9, cx, cy, R * 1.62);
+    g.addColorStop(0, 'rgba(255,160,60,.55)'); g.addColorStop(.4, 'rgba(255,90,54,.18)'); g.addColorStop(1, 'rgba(255,79,163,0)');
+    ctx.fillStyle = g; ctx.beginPath(); ctx.arc(cx, cy, R * 1.62, 0, 7); ctx.fill(); // záře se musí vejít do canvasu, jinak je vidět hrana
+    ctx.globalCompositeOperation = 'lighter';
+    for (let i = 0; i < 120; i++) { // paprsky koróny
+      const a = i / 120 * 6.283 + rot * 2, l = R * (1.08 + .22 * (.5 + .5 * Math.sin(i * 12.9 + t * .0012)));
+      ctx.strokeStyle = 'rgba(255,170,80,.12)'; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.moveTo(cx + Math.cos(a) * R * .98, cy + Math.sin(a) * R * .98); ctx.lineTo(cx + Math.cos(a) * l, cy + Math.sin(a) * l); ctx.stroke();
+    }
+    for (const f of flares) { // protuberance: smyčky plazmatu nad okrajem
+      const a = f.a + rot * 3, hh = R * (f.h + .12 * Math.sin(t * .001 * f.sp + f.a)), a1 = a - f.w, a2 = a + f.w;
+      for (const [lw, al] of [[9, .12], [3.5, .5]]) {
+        ctx.strokeStyle = `rgba(255,${lw > 5 ? 90 : 150},70,${al})`; ctx.lineWidth = lw;
+        ctx.beginPath(); ctx.moveTo(cx + Math.cos(a1) * R, cy + Math.sin(a1) * R);
+        ctx.bezierCurveTo(cx + Math.cos(a1 - .1) * hh, cy + Math.sin(a1 - .1) * hh, cx + Math.cos(a2 + .1) * hh, cy + Math.sin(a2 + .1) * hh, cx + Math.cos(a2) * R, cy + Math.sin(a2) * R);
+        ctx.stroke();
+      }
+    }
+    ctx.globalCompositeOperation = 'source-over';
+    g = ctx.createRadialGradient(cx - R * .25, cy - R * .25, R * .05, cx, cy, R);
+    g.addColorStop(0, '#fffbe0'); g.addColorStop(.35, '#ffd23f'); g.addColorStop(.75, '#ff7a2d'); g.addColorStop(1, '#d9301a');
+    ctx.fillStyle = g; ctx.beginPath(); ctx.arc(cx, cy, R, 0, 7); ctx.fill();
+    ctx.save(); ctx.beginPath(); ctx.arc(cx, cy, R, 0, 7); ctx.clip();
+    for (const p of cells) { // granulace povrchu, otáčí se se Sluncem
+      const lo = p.lo + rot * 6, z = Math.cos(p.la) * Math.cos(lo); if (z < 0) continue;
+      const x = cx + Math.cos(p.la) * Math.sin(lo) * R, y = cy - Math.sin(p.la) * R, fl = .5 + .5 * Math.sin(t * .002 + p.k * 20);
+      ctx.fillStyle = p.k > .5 ? `rgba(255,250,210,${.18 * fl * z})` : `rgba(170,30,10,${.22 * fl * z})`;
+      ctx.beginPath(); ctx.arc(x, y, R * p.s * (.6 + .4 * z), 0, 7); ctx.fill();
+    }
+    ctx.restore();
+  });
+})();
+
+/* ---------- Kalkulačka: neonové kruhy za výsledkem (21st shader-animation) ---------- */
+(function rings() {
+  const c = document.getElementById('rings'); if (!c || !c.getContext) return;
+  let pw = ringPower;
+  loop(c, (ctx, w, h, t) => {
+    pw += (ringPower - pw) * .05;
+    ctx.clearRect(0, 0, w, h);
+    const cx = w * .72, cy = h * .32, maxR = Math.hypot(w, h) * .8, n = 7 + Math.round(pw * 10);
+    ctx.globalCompositeOperation = 'lighter';
+    for (let i = 0; i < n; i++) {
+      const ph = ((i / n) + t * .00012 * (1 + pw * 2)) % 1, r = ph * maxR, a = (1 - ph) * (.25 + pw * .35);
+      const col = ['255,90,54', '255,79,163', '123,60,255', '255,210,63'][i % 4];
+      ctx.strokeStyle = `rgba(${col},${a})`; ctx.lineWidth = 2 + (1 - ph) * 6;
+      ctx.beginPath(); ctx.arc(cx, cy, r, 0, 7); ctx.stroke();
+    }
+    ctx.globalCompositeOperation = 'source-over';
+  });
+})();
+
+/* ---------- Závod: synthwave krajina se Sluncem na obzoru (originkit wire-terrain) ---------- */
+(function terrain() {
+  const c = document.getElementById('terrain'); if (!c || !c.getContext) return;
+  loop(c, (ctx, w, h, t) => {
+    ctx.clearRect(0, 0, w, h);
+    const hy = h * .62, sr = Math.min(w, h) * .3, sx = w * .62;
+    // Slunce s pruhy
+    const g = ctx.createLinearGradient(0, hy - sr * 1.6, 0, hy);
+    g.addColorStop(0, '#ffd23f'); g.addColorStop(1, '#ff4fa3');
+    ctx.save(); ctx.beginPath(); ctx.rect(0, 0, w, hy); ctx.clip();
+    ctx.shadowColor = 'rgba(255,120,80,.9)'; ctx.shadowBlur = 40;
+    ctx.fillStyle = g; ctx.beginPath(); ctx.arc(sx, hy - sr * .35, sr, 0, 7); ctx.fill();
+    ctx.shadowBlur = 0; ctx.globalCompositeOperation = 'destination-out';
+    for (let i = 0; i < 7; i++) { const y = hy - sr * .35 + i * sr * .16 - sr * .05, hgt = 2 + i * 1.6; ctx.fillRect(sx - sr, y, sr * 2, hgt); }
+    ctx.restore();
+    // terén: perspektivní mřížka, která jede k divákovi
+    ctx.fillStyle = 'rgba(20,12,53,.92)'; ctx.fillRect(0, hy, w, h - hy);
+    ctx.strokeStyle = 'rgba(25,211,197,.85)'; ctx.lineWidth = 1.2; ctx.shadowColor = '#19d3c5'; ctx.shadowBlur = 8;
+    const off = RM ? 0 : (t * .00045) % 1;
+    for (let i = 0; i < 14; i++) { const z = (i + off) / 14, y = hy + (h - hy) * z * z; ctx.globalAlpha = .25 + z * .75; ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(w, y); ctx.stroke(); }
+    ctx.globalAlpha = 1;
+    for (let i = -18; i <= 18; i++) { ctx.beginPath(); ctx.moveTo(w / 2 + i * w * .012, hy); ctx.lineTo(w / 2 + i * w * .16, h); ctx.stroke(); }
+    ctx.shadowBlur = 0;
+    // hory na obzoru
+    ctx.fillStyle = '#140c35'; ctx.beginPath(); ctx.moveTo(0, hy);
+    for (let x = 0; x <= w; x += w / 40) { const k = x / w; ctx.lineTo(x, hy - Math.abs(Math.sin(k * 9) * Math.sin(k * 3.3)) * h * .12 * (k < .45 || k > .8 ? 1 : .25)); }
+    ctx.lineTo(w, hy); ctx.closePath(); ctx.fill();
+    ctx.strokeStyle = 'rgba(255,79,163,.9)'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(0, hy); ctx.lineTo(w, hy); ctx.stroke();
+  });
+})();

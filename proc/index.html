@@ -5,14 +5,28 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Proč na tom záleží — Hvězda v krabici</title>
 <meta name="description" content="Víc energie, méně CO₂: proč je jaderná fúze energetický závod dekády a kde je háček.">
+<meta name="theme-color" content="#140c35">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Proč na tom záleží — Hvězda v krabici">
+<meta property="og:description" content="Víc energie, méně CO₂: proč je jaderná fúze energetický závod dekády a kde je háček.">
+<meta property="og:url" content="https://dv7kjkk6kd-star.github.io/fuze-2035/proc/">
+<meta property="og:image" content="https://dv7kjkk6kd-star.github.io/fuze-2035/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<script>try{if(!sessionStorage.getItem('introSeen')&&!matchMedia('(prefers-reduced-motion: reduce)').matches)document.documentElement.classList.add('intro')}catch(e){}</script>
 <link rel="icon" type="image/png" href="../favicon.png">
 <link rel="icon" type="image/svg+xml" href="../icon.svg">
 <link rel="apple-touch-icon" href="../apple-touch-icon.png">
 <link rel="preconnect" href="https://api.fontshare.com">
-<link href="https://api.fontshare.com/v2/css?f[]=clash-display@500,600,700&f[]=general-sans@500,600&f[]=satoshi@400,500,700&display=swap" rel="stylesheet">
+<link href="https://api.fontshare.com/v2/css?f[]=clash-display@500,600,700&f[]=general-sans@500,600&f[]=satoshi@400,500,700&f[]=panchang@700&f[]=gambetta@500i&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="../style.css">
 </head>
 <body>
+<div id="intro" aria-hidden="true">
+  <svg viewBox="0 0 120 120"><ellipse cx="60" cy="60" rx="50" ry="20" stroke="#ffd23f"/><ellipse cx="60" cy="60" rx="50" ry="20" stroke="#ff4fa3" transform="rotate(60 60 60)"/><ellipse cx="60" cy="60" rx="50" ry="20" stroke="#19d3c5" transform="rotate(120 60 60)"/><circle cx="60" cy="60" r="9" fill="#fff"/></svg>
+  <b id="introN">0</b><span>zapaluji plazma…</span>
+</div>
 <div id="progress" aria-hidden="true"></div>
 <div id="glow" aria-hidden="true"></div>
 <canvas id="confetti" aria-hidden="true"></canvas>
@@ -37,6 +51,10 @@
     <div class="head">
       <div><span class="eyebrow"><i></i>Proč na tom záleží</span><h1 class="split">Svět chce víc energie. Planeta <span class="hl">méně CO₂.</span></h1></div>
       <p class="reveal">Fúze slibuje obojí: stálý výkon jako jádro, bez řetězové reakce a bez dlouhodobého odpadu. Proto se do ní dnes sypou miliardy.</p>
+    </div>
+    <div class="sunrow">
+      <canvas id="sun" role="img" aria-label="Animace Slunce: žhavý povrch a erupce na okraji"></canvas>
+      <p class="fill"><span>Slunce tohle dělá už 4,6 miliardy let. Každou sekundu v něm splyne asi 600 milionů tun vodíku.</span> <em class="acc">My ho to teprve učíme v krabici.</em></p>
     </div>
     <div class="bento">
       <article class="card wide c-sun tilt reveal">
@@ -101,6 +119,7 @@
     </ol>
     <p>Vzdělávací stránka, ne oficiální web žádné z uvedených institucí. Údaje z veřejných zdrojů; plány a termíny se mohou měnit. Kalkulačka je orientační výpočet.</p>
   </div>
+  <div class="wordmark" aria-hidden="true">HVĚZDA</div>
 </footer>
 <script src="../app.js"></script>
 </body>

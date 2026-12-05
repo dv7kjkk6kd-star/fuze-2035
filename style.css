@@ -80,9 +80,9 @@ h3{font-family:var(--head);letter-spacing:-.01em;line-height:1.15}
 
 section{position:relative;padding:clamp(90px,12vw,150px) 0;overflow:hidden;overflow:clip} /* clip: hidden by rozbil position:sticky */
 .head{display:grid;grid-template-columns:1.2fr 1fr;gap:40px;align-items:end;margin-bottom:50px;position:relative;z-index:1}
-.head h2,.big-h{font-size:clamp(42px,6.4vw,84px);margin-top:14px}
+.head h2,.head h1,.big-h{font-size:clamp(42px,6.4vw,84px);margin-top:14px}
 .head p{color:var(--muted);max-width:470px;font-size:18px}
-.hl{color:var(--coral)} /* ne background-clip: na textu rozděleném po písmenkách by zmizel */
+.hl,.acc{color:var(--coral);font-family:'Gambetta',Georgia,serif;font-style:italic;font-weight:500;letter-spacing:-.01em} /* ne background-clip: na textu rozděleném po písmenkách by zmizel */
 .blob{position:absolute;border-radius:50%;filter:blur(50px);opacity:.55;pointer-events:none;z-index:0;will-change:transform}
 
 /* sekce: bolest → naděje (krémová) */
@@ -129,13 +129,13 @@ section{position:relative;padding:clamp(90px,12vw,150px) 0;overflow:hidden;overf
 .presets button[aria-pressed=true]{background:var(--violet);color:#fff}
 .presets button:focus-visible{outline:3px solid var(--violet);outline-offset:2px}
 .kwh{font:600 clamp(48px,7vw,80px)/1 var(--display);letter-spacing:-.03em}
-.kwh small{white-space:nowrap;font-size:.35em;color:var(--muted);letter-spacing:0}
+.kwh small{display:block;margin-top:8px;white-space:nowrap;font-size:.32em;color:var(--muted);letter-spacing:0}
 input[type=range]{width:100%;margin:18px 0 6px;accent-color:var(--violet);height:28px;cursor:pointer}
 .scale{display:flex;justify-content:space-between;color:var(--muted);font-size:13px}
 .assume{margin-top:22px;font-size:13px;color:var(--muted)}
-.result{background:#1d1240;color:#fff;border-radius:32px;padding:clamp(24px,4vw,40px);display:flex;flex-direction:column;gap:18px}
+.result{position:relative;overflow:hidden;isolation:isolate;background:#1d1240;color:#fff;border-radius:32px;padding:clamp(24px,4vw,40px);display:flex;flex-direction:column;gap:18px}
 .result .label{color:#c9c3e6;font-size:15px}
-.result .g{font:600 clamp(64px,10vw,128px)/.9 var(--display);letter-spacing:-.04em;background:linear-gradient(90deg,var(--sun),var(--coral),var(--pink));-webkit-background-clip:text;background-clip:text;color:transparent}
+.result .g{font:600 clamp(64px,10vw,128px)/.9 var(--display);letter-spacing:-.04em;color:var(--sun);text-shadow:0 0 40px rgba(255,90,54,.7),0 0 90px rgba(255,79,163,.45);white-space:nowrap} /* plná barva: číslice jsou inline-block (slot drop) */
 .vs{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 .vs div{background:rgba(255,255,255,.08);border-radius:18px;padding:14px 16px}
 .vs b{display:block;font:600 28px var(--display)}
@@ -147,7 +147,7 @@ input[type=range]{width:100%;margin:18px 0 6px;accent-color:var(--violet);height
 /* časová osa (tyrkysová) */
 .s-teal{background:linear-gradient(180deg,#d9fbf7,#bff3ec)}
 .line{position:relative;z-index:1}
-.line::before{content:"";position:absolute;left:120px;top:8px;bottom:8px;width:4px;border-radius:4px;background:linear-gradient(var(--teal),var(--violet) 60%,rgba(123,60,255,.15))}
+.line::before{content:"";position:absolute;left:120px;top:8px;bottom:8px;width:4px;border-radius:4px;background:linear-gradient(var(--teal),var(--violet) 60%,var(--pink));transform-origin:top;transform:scaleY(var(--draw,1));box-shadow:0 0 14px rgba(123,60,255,.5)}
 .ev{display:grid;grid-template-columns:120px 1fr;gap:40px;padding:14px 0}
 .ev .y{font:600 26px var(--display);text-align:right;padding-right:26px;position:relative}
 .ev .y::after{content:"";position:absolute;right:-8px;top:8px;width:16px;height:16px;border-radius:50%;background:#fff;border:3px solid var(--violet)}
@@ -192,7 +192,7 @@ input[type=range]{width:100%;margin:18px 0 6px;accent-color:var(--violet);height
 .s-final .btn{font-size:18px;padding:18px 34px}
 #shared{display:block;margin-top:16px;font-weight:700;min-height:1.6em}
 
-footer{padding:60px 0 70px;background:var(--night);color:var(--muted);font-size:14px}
+footer{overflow:hidden;padding:60px 0 0;background:var(--night);color:var(--muted);font-size:14px}
 footer ol{padding-left:18px;margin:12px 0 26px;columns:2;column-gap:40px}
 footer li{margin-bottom:6px;break-inside:avoid}
 footer a{color:#d4cff0}
@@ -247,4 +247,111 @@ a.card:hover .go{gap:14px}
   .menu-btn{display:inline-grid;margin-left:8px}
   .top nav.open{display:flex;position:absolute;top:66px;left:0;right:0;flex-direction:column;gap:2px;padding:12px;border-radius:24px;background:#140c35;border:1px solid rgba(255,255,255,.15);box-shadow:0 30px 60px -20px rgba(0,0,0,.6)}
   .top nav.open a{padding:13px 16px;font-size:17px;margin:0;border-radius:14px}
+}
+
+/* ================= vylepšení „poslední dílo“ ================= */
+@property --a{syntax:'<angle>';inherits:false;initial-value:0deg}
+
+/* intro preloader (21st arc-preloader) */
+#intro{display:none;position:fixed;inset:0;z-index:100;background:radial-gradient(circle at 50% 45%,#2a1060,var(--night) 70%);place-items:center;align-content:center;gap:14px;color:#fff;cursor:pointer}
+.intro #intro{display:grid}
+.intro body{overflow:hidden}
+#intro svg{width:120px;height:120px;overflow:visible}
+#intro ellipse{fill:none;stroke-width:4;stroke-dasharray:240;stroke-dashoffset:240;animation:draw 1s cubic-bezier(.6,0,.2,1) forwards}
+#intro ellipse:nth-child(2){animation-delay:.12s}#intro ellipse:nth-child(3){animation-delay:.24s}
+#intro circle{transform-origin:60px 60px;animation:popc .5s .7s var(--bounce) both}
+@keyframes draw{to{stroke-dashoffset:0}}
+@keyframes popc{from{transform:scale(0)}}
+#intro b{font:700 44px/1 'Panchang',var(--display);letter-spacing:.02em}
+#intro span{font:600 13px var(--body);letter-spacing:.2em;text-transform:uppercase;color:var(--muted)}
+#intro.out{animation:introOut .7s cubic-bezier(.7,0,.2,1) forwards}
+@keyframes introOut{to{clip-path:circle(0% at 50% 50%);opacity:.6}}
+#intro{clip-path:circle(150% at 50% 50%)}
+
+/* limelight nav (21st) */
+.top nav a{position:relative}
+.top nav a[aria-current=page]::before{content:"";position:absolute;left:50%;top:-18px;width:56px;height:3px;border-radius:3px;transform:translateX(-50%);background:var(--sun);box-shadow:0 0 14px 2px var(--sun)}
+.top nav a[aria-current=page]::after{content:"";position:absolute;left:50%;top:-15px;width:84px;height:30px;transform:translateX(-50%);background:linear-gradient(rgba(255,210,63,.45),transparent);clip-path:polygon(30% 0,70% 0,100% 100%,0 100%);pointer-events:none}
+@media (max-width:860px){.top nav a[aria-current=page]::before,.top nav a[aria-current=page]::after{display:none}}
+
+/* orbit-border tlačítka (originkit) + vlna po kliknutí (21st waterripple) */
+.btn{position:relative;overflow:hidden;isolation:isolate}
+.btn.primary::after{content:"";position:absolute;inset:0;border-radius:inherit;padding:2px;background:conic-gradient(from var(--a),transparent 0 70%,#fff 82%,var(--pink) 90%,transparent);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;animation:orbit 3s linear infinite;pointer-events:none}
+@keyframes orbit{to{--a:360deg}}
+.rip{position:absolute;border-radius:50%;background:rgba(255,255,255,.55);transform:scale(0);animation:rip .7s ease-out forwards;pointer-events:none;z-index:-1}
+@keyframes rip{to{transform:scale(2.6);opacity:0}}
+
+/* border-beam (21st) */
+.beam::after{content:"";position:absolute;inset:0;border-radius:inherit;padding:2px;background:conic-gradient(from var(--a),transparent 0 72%,var(--sun) 84%,var(--pink) 92%,transparent);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;animation:orbit 4s linear infinite;pointer-events:none;opacity:0;transition:opacity .4s;z-index:2}
+.beam:hover::after,.beam.on::after{opacity:1}
+
+/* koróna nad hero (supahero: Aadityaa) */
+.corona{position:absolute;left:50%;top:50%;width:min(1100px,160vw);aspect-ratio:1;translate:-50% -58%;z-index:1;pointer-events:none;background:repeating-conic-gradient(from 0deg,rgba(255,210,63,0) 0deg 3deg,rgba(255,120,80,.6) 4.5deg,rgba(255,79,163,.0) 7deg);-webkit-mask:radial-gradient(circle,transparent 24%,#000 30%,rgba(0,0,0,.4) 46%,transparent 62%);mask:radial-gradient(circle,transparent 24%,#000 30%,rgba(0,0,0,.4) 46%,transparent 62%);mix-blend-mode:screen;opacity:.55;animation:spin 90s linear infinite}
+
+/* rotující odznak (originkit text-ring) */
+.ring-badge{position:relative;width:96px;height:96px;display:grid;place-items:center;text-decoration:none;color:#fff;border-radius:50%;transition:transform .4s var(--bounce)}
+.ring-badge:hover{transform:scale(1.12) rotate(-8deg)}
+.ring-badge svg{position:absolute;inset:0;width:100%;height:100%;animation:spin 14s linear infinite}
+.ring-badge text{font:700 9.5px var(--body);fill:#fff}
+.ring-badge span{width:46px;height:46px;border-radius:50%;display:grid;place-items:center;font-size:22px;background:var(--sun);box-shadow:0 0 30px rgba(255,210,63,.8)}
+.cta{align-items:center}
+
+/* kawai: Tracking Expand na štítcích, Outline To Solid na nadpisech podstránek, Smoke In, Flicker In, Slot Drop, Binary Decode */
+.eyebrow{animation:track 1.2s cubic-bezier(.2,.7,.2,1) both}
+@keyframes track{from{letter-spacing:-.35em;opacity:0;filter:blur(6px)}}
+main>section.first h1.split .c{--fill:var(--ink)}
+main>section.first h1.split .hl .c,main>section.first h1.split .acc .c{--fill:var(--coral)}
+main>section.first h1.split.go .c{-webkit-text-stroke:1.5px var(--fill);color:transparent;animation:blurIn .9s cubic-bezier(.2,.7,.2,1) forwards,fillIn .7s ease forwards;animation-delay:calc(var(--i)*22ms),calc(var(--i)*22ms + .45s)}
+@keyframes fillIn{to{color:var(--fill);-webkit-text-stroke-color:transparent}}
+.smoke.go .c{animation:smokeIn 1.4s cubic-bezier(.2,.7,.2,1) forwards;animation-delay:calc(var(--i)*45ms)}
+@keyframes smokeIn{from{opacity:0;filter:blur(18px);transform:translateX(-.35em) skewX(-25deg) scale(1.3)}60%{opacity:.8;filter:blur(3px)}to{opacity:1;filter:none;transform:none}}
+.s-final .acc{color:var(--sun)}
+.ev.in .y{animation:flicker 1.3s steps(1) both}
+@keyframes flicker{0%,12%,20%,32%{opacity:.1}8%,16%,26%,100%{opacity:1;text-shadow:0 0 18px rgba(123,60,255,.6)}}
+.slot{display:inline-block;animation:slot .55s var(--bounce) both;animation-delay:calc(var(--i)*55ms)}
+@keyframes slot{from{transform:translateY(-.7em) scaleY(1.3);opacity:0;filter:blur(5px)}}
+
+/* Proč: živé Slunce (originkit solar-flare) + scroll-fill nadpis (21st) */
+.sunrow{position:relative;z-index:1;display:grid;grid-template-columns:minmax(260px,420px) 1fr;gap:40px;align-items:center;margin:-10px 0 50px}
+#sun{width:100%;aspect-ratio:1;display:block}
+.fill{font:600 clamp(28px,3.6vw,50px)/1.12 var(--display);letter-spacing:-.02em;text-wrap:balance;--p:0%}
+.fill span{background:linear-gradient(90deg,var(--ink) var(--p),rgba(29,18,64,.16) var(--p));-webkit-background-clip:text;background-clip:text;color:transparent}
+.fill .acc{display:block;margin-top:12px;font-size:1.08em}
+
+/* Jak: lampa (21st lamp) */
+.lamp{position:absolute;left:50%;top:84px;height:560px;width:min(1000px,100%);translate:-50% 0;pointer-events:none;z-index:0;background:conic-gradient(from 135deg at 50% 0,transparent 0deg,rgba(25,211,197,.55) 35deg,rgba(255,210,63,.35) 45deg,rgba(255,79,163,.5) 55deg,transparent 90deg);-webkit-mask:radial-gradient(70% 100% at 50% 0,#000 20%,transparent 75%);mask:radial-gradient(70% 100% at 50% 0,#000 20%,transparent 75%);animation:lampOn 1.6s cubic-bezier(.2,.7,.2,1) both}
+.lamp::before{content:"";position:absolute;left:50%;top:0;width:60%;height:3px;translate:-50% 0;border-radius:3px;background:linear-gradient(90deg,transparent,#fff,var(--teal),#fff,transparent);box-shadow:0 0 30px 6px rgba(25,211,197,.8)}
+@keyframes lampOn{from{width:18%;opacity:0}}
+#jak .wrap{position:relative;z-index:1}
+
+/* Kalkulačka: neonové kruhy (21st shader-animation) */
+#rings{position:absolute;inset:0;width:100%;height:100%;z-index:-1;opacity:.85}
+.result>*:not(canvas){position:relative}
+
+/* Závod: synthwave horizont (originkit wire-terrain) + osa kreslená scrollem (21st svg-follow-scroll) */
+.horizon{position:relative;height:clamp(240px,34vw,380px);border-radius:32px;overflow:hidden;margin:0 0 50px;background:linear-gradient(#140c35 0%,#3a1772 45%,#ff4fa3 78%,#ff8a3d 100%);box-shadow:0 30px 60px -30px rgba(20,12,53,.6);z-index:1}
+#terrain{position:absolute;inset:0;width:100%;height:100%}
+.hz{position:absolute;left:clamp(20px,4vw,44px);top:clamp(18px,3vw,34px);color:#fff}
+.hz b{display:block;font:700 clamp(40px,6vw,76px)/1 'Panchang',var(--display);letter-spacing:.01em;text-shadow:0 0 30px rgba(255,79,163,.8)}
+.hz span{font:600 15px var(--body);opacity:.9}
+
+/* patička: obří wordmark se světlem za myší (21st wordmark-footer + Panchang) */
+.wordmark{font:700 clamp(54px,15vw,240px)/.78 'Panchang',var(--display);text-align:center;white-space:nowrap;letter-spacing:.01em;margin-top:30px;user-select:none;color:transparent;-webkit-text-stroke:1px rgba(255,255,255,.14);background:radial-gradient(360px circle at var(--x,50%) var(--y,50%),var(--sun),var(--pink) 35%,rgba(123,60,255,.35) 60%,transparent 75%);-webkit-background-clip:text;background-clip:text;transform:translateY(12%)}
+
+@media (max-width:860px){
+  .sunrow{grid-template-columns:1fr;gap:20px}
+  #sun{max-width:300px;margin:0 auto}
+  .ring-badge{width:84px;height:84px}
+}
+@media (prefers-reduced-motion:reduce){#intro{display:none!important}.corona{opacity:.35}}
+@media (prefers-reduced-motion:reduce){main>section.first h1.split .c{color:var(--fill)!important;-webkit-text-stroke:0!important}}
+/* kolo „poslední dílo“: typografie a mobil */
+p{text-wrap:pretty}
+@media (max-width:600px){
+  .eyebrow{font-size:11px;letter-spacing:.06em;text-align:left;line-height:1.35}
+  .eyebrow i{flex:none}
+  .hero .eyebrow{max-width:290px}
+  .floaty{font-size:26px;opacity:.75}
+  .floaty:nth-of-type(1){left:3%!important;top:14%!important}
+  .floaty:nth-of-type(2){right:3%!important;top:16%!important}
 }

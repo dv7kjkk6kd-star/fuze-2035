@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="cs">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- 404 se servíruje na libovolné adrese: základ odkazů podle toho, jestli běží na github.io/fuze-2035 nebo lokálně -->
+<script>document.write('<base href="' + (location.pathname.startsWith('/fuze-2035/') ? '/fuze-2035/' : '/') + '">')</script>
+<title>Tahle hvězda zhasla — Hvězda v krabici</title>
+<meta name="description" content="Stránka neexistuje. Vrať se na úvod webu o jaderné fúzi.">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#140c35">
+<link rel="icon" type="image/png" href="favicon.png">
+<link rel="icon" type="image/svg+xml" href="icon.svg">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="preconnect" href="https://api.fontshare.com">
+<link href="https://api.fontshare.com/v2/css?f[]=clash-display@500,600,700&f[]=general-sans@500,600&f[]=satoshi@400,500,700&f[]=panchang@700&f[]=gambetta@500i&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<style>
+.lost{position:relative;isolation:isolate;min-height:100svh;display:grid;place-items:center;text-align:center;overflow:hidden;padding:40px 20px;background:radial-gradient(70% 60% at 50% 40%,#3a1772,var(--night) 75%)}
+.lost #rings{position:absolute;inset:0;width:100%;height:100%;opacity:.9}
+.lost .in{position:relative;z-index:1}
+.big404{font:700 clamp(110px,30vw,340px)/.85 'Panchang',var(--display);color:#fff;letter-spacing:.02em;animation:glitch 2.6s steps(1) infinite}
+/* kawai Glitch RGB */
+@keyframes glitch{
+  0%,86%,100%{text-shadow:0 0 50px rgba(255,90,54,.6);transform:none}
+  88%{text-shadow:-6px 0 #ff4fa3,6px 0 #19d3c5;transform:translateX(3px) skewX(-6deg)}
+  91%{text-shadow:5px 0 #ffd23f,-5px 0 #7b3cff;transform:translateX(-4px)}
+  94%{text-shadow:-3px 0 #19d3c5,3px 0 #ff4fa3;transform:skewX(4deg)}
+}
+.lost h1{font-size:clamp(30px,5vw,56px);margin:18px 0 12px}
+.lost p{color:#c9c3e6;max-width:460px;margin:0 auto 30px}
+.lost .cta{margin-top:0}
+</style>
+</head>
+<body>
+<main class="lost">
+  <canvas id="rings" aria-hidden="true"></canvas>
+  <div class="in">
+    <div class="big404" aria-hidden="true">404</div>
+    <h1>Tahle hvězda <em class="acc">zhasla.</em></h1>
+    <p>Stránka, kterou hledáš, neexistuje nebo se přesunula. Plazma ale pořád hoří na úvodu.</p>
+    <div class="cta">
+      <a class="btn primary mag" href="./">Zpátky na úvod <span aria-hidden="true">→</span></a>
+      <a class="btn ghost mag" href="kalkulacka/">Spočítej si palivo</a>
+    </div>
+  </div>
+</main>
+<canvas id="confetti" aria-hidden="true"></canvas>
+<script src="app.js"></script>
+</body>
+</html>

@@ -5,14 +5,28 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Hvězda v krabici — jaderná fúze</title>
 <meta name="description" content="Jaderná fúze srozumitelně: elektrárna na mořskou vodu, která nemůže vybuchnout.">
+<meta name="theme-color" content="#140c35">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Hvězda v krabici — jaderná fúze">
+<meta property="og:description" content="Jaderná fúze srozumitelně: elektrárna na mořskou vodu, která nemůže vybuchnout.">
+<meta property="og:url" content="https://dv7kjkk6kd-star.github.io/fuze-2035/">
+<meta property="og:image" content="https://dv7kjkk6kd-star.github.io/fuze-2035/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<script>try{if(!sessionStorage.getItem('introSeen')&&!matchMedia('(prefers-reduced-motion: reduce)').matches)document.documentElement.classList.add('intro')}catch(e){}</script>
 <link rel="icon" type="image/png" href="favicon.png">
 <link rel="icon" type="image/svg+xml" href="icon.svg">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="preconnect" href="https://api.fontshare.com">
-<link href="https://api.fontshare.com/v2/css?f[]=clash-display@500,600,700&f[]=general-sans@500,600&f[]=satoshi@400,500,700&display=swap" rel="stylesheet">
+<link href="https://api.fontshare.com/v2/css?f[]=clash-display@500,600,700&f[]=general-sans@500,600&f[]=satoshi@400,500,700&f[]=panchang@700&f[]=gambetta@500i&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
+<div id="intro" aria-hidden="true">
+  <svg viewBox="0 0 120 120"><ellipse cx="60" cy="60" rx="50" ry="20" stroke="#ffd23f"/><ellipse cx="60" cy="60" rx="50" ry="20" stroke="#ff4fa3" transform="rotate(60 60 60)"/><ellipse cx="60" cy="60" rx="50" ry="20" stroke="#19d3c5" transform="rotate(120 60 60)"/><circle cx="60" cy="60" r="9" fill="#fff"/></svg>
+  <b id="introN">0</b><span>zapaluji plazma…</span>
+</div>
 <div id="progress" aria-hidden="true"></div>
 <div id="glow" aria-hidden="true"></div>
 <canvas id="confetti" aria-hidden="true"></canvas>
@@ -32,6 +46,7 @@
 <main>
 <section class="hero" aria-labelledby="h1">
   <canvas id="plasma" aria-hidden="true"></canvas>
+  <div class="corona" aria-hidden="true"></div>
   <span class="floaty" style="left:8%;top:22%" aria-hidden="true">☀️</span>
   <span class="floaty" style="right:9%;top:30%;animation-delay:-2s" aria-hidden="true">⚛️</span>
   <span class="floaty" style="left:14%;bottom:24%;animation-delay:-4s" aria-hidden="true">🌊</span>
@@ -44,14 +59,18 @@
     <div class="cta reveal">
       <a class="btn primary mag" href="kalkulacka/">Kolik paliva spotřebuješ ty? <span aria-hidden="true">→</span></a>
       <a class="btn ghost mag" href="jak-to-funguje/">Jak to funguje</a>
+      <a class="ring-badge" href="kalkulacka/" aria-label="Spočítej si svou spotřebu">
+        <svg viewBox="0 0 120 120" aria-hidden="true"><defs><path id="rb" d="M60 60m-46 0a46 46 0 1 1 92 0a46 46 0 1 1-92 0"/></defs><text><textPath href="#rb" textLength="286" lengthAdjust="spacing">SPOČÍTEJ SI · HVĚZDA V KRABICI · FÚZE ·</textPath></text></svg>
+        <span aria-hidden="true">⚡</span>
+      </a>
     </div>
     <div class="stats" id="stats"></div>
   </div>
 </section>
 
 <div class="mqwrap">
-<div class="marquee a" aria-hidden="true"><div class="track" id="mq1"></div></div>
-<div class="marquee b" aria-hidden="true"><div class="track" id="mq2"></div></div>
+<div class="marquee a velo" aria-hidden="true"><div class="track" id="mq1"></div></div>
+<div class="marquee b velo" aria-hidden="true"><div class="track" id="mq2"></div></div>
 </div>
 
 <section id="kapitoly" class="s-cream light">
@@ -63,35 +82,35 @@
       <p class="reveal">Každá kapitola je samostatná stránka. Mezi nimi můžeš přecházet i šipkami ← → na klávesnici.</p>
     </div>
     <div class="bento">
-      <a class="card wide c-sun tilt reveal" href="proc/">
+      <a class="card beam wide c-sun tilt reveal" href="proc/">
         <span class="idx">01</span>
         <div class="emo" aria-hidden="true">🌱</div>
         <h3>Proč</h3>
         <p>Víc energie, méně CO₂. A kde je háček.</p>
         <span class="go">Otevřít <span aria-hidden="true">→</span></span>
       </a>
-      <a class="card c-violet tilt reveal" href="jak-to-funguje/">
+      <a class="card beam c-violet tilt reveal" href="jak-to-funguje/">
         <span class="idx">02</span>
         <div class="emo" aria-hidden="true">🧲</div>
         <h3>Jak to funguje</h3>
         <p>Scrolluj a rozžhav plazma na 150 milionů °C.</p>
         <span class="go">Otevřít <span aria-hidden="true">→</span></span>
       </a>
-      <a class="card c-pink tilt reveal" href="kalkulacka/">
+      <a class="card beam c-pink tilt reveal" href="kalkulacka/">
         <span class="idx">03</span>
         <div class="emo" aria-hidden="true">⚡</div>
         <h3>Spočítej si</h3>
         <p>Kolik paliva by spálil tvůj domov? Gramy proti tunám.</p>
         <span class="go">Otevřít <span aria-hidden="true">→</span></span>
       </a>
-      <a class="card c-teal tilt reveal" href="zavod/">
+      <a class="card beam c-teal tilt reveal" href="zavod/">
         <span class="idx">04</span>
         <div class="emo" aria-hidden="true">🏁</div>
         <h3>Závod</h3>
         <p>Od rekordů k elektrárnám: co už se povedlo a co se chystá.</p>
         <span class="go">Otevřít <span aria-hidden="true">→</span></span>
       </a>
-      <a class="card c-night tilt reveal" href="mapa/">
+      <a class="card beam c-night tilt reveal" href="mapa/">
         <span class="idx">05</span>
         <div class="emo" aria-hidden="true">🌍</div>
         <h3>Mapa</h3>
@@ -104,7 +123,7 @@
 
 <section class="s-final">
   <div class="wrap">
-    <h2 class="split">Budoucnost se zapaluje teď.</h2>
+    <h2 class="split smoke">Budoucnost se <em class="acc">zapaluje</em> teď.</h2>
     <p class="reveal">Za pár let budou fúzní elektrárny v novinách každý týden. Pošli tuhle stránku někomu, kdo by to měl vědět dřív.</p>
     <button class="btn primary mag" id="share" type="button">Sdílet stránku 🚀</button>
     <span id="shared" role="status"></span>
@@ -125,6 +144,7 @@
     </ol>
     <p>Vzdělávací stránka, ne oficiální web žádné z uvedených institucí. Údaje z veřejných zdrojů; plány a termíny se mohou měnit. Kalkulačka je orientační výpočet.</p>
   </div>
+  <div class="wordmark" aria-hidden="true">HVĚZDA</div>
 </footer>
 <script src="app.js"></script>
 </body>
